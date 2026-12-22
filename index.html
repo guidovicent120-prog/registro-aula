@@ -132,7 +132,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 .why{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--c)}
 .hor{min-width:640px;table-layout:fixed}.hor th{font-size:13px}.hor td{border-bottom:1px solid var(--ln)}
 .hc{width:100%;min-height:58px;border:1px dashed var(--ln);border-radius:10px;background:none;padding:6px 8px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;font-size:14px;line-height:1.25}
-.hc.on{border:0;border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) var(--m,16%),var(--pan))}
+.hc.on{border:0;border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) var(--m,16%),var(--pan))}.hc.hact{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 12%,var(--pan)) 0 8px,var(--pan) 8px 16px)}.hc.hact span{font-style:italic}
 .hc b{display:flex;align-items:center;gap:6px}.gb{font-style:normal;display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 4px;border-radius:6px;background:var(--c);color:#fff;font-size:12px;font-weight:800}.hc span{font-size:12px;color:var(--mut)}.hc em{font-style:normal;font-size:11px;font-weight:800;color:var(--br)}
 .apo{display:flex;flex-direction:column;gap:2px}
 .evh{font-size:17px;margin:14px 0 4px}.evs{width:100%;display:block;overflow:visible}
@@ -147,7 +147,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 </style>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando tus aulas…</h2><p class="mut">Un momento, estoy recuperando lo que guardaste.</p></div></main>
 
-<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.19-1144</span></footer>
+<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.21-1920</span></footer>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgm" style="margin-top:0"></p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn" id="dlgno">Cancelar</button><button class="btn pri" id="dlgok">Sí, continuar</button></div></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Evolución del estudiante"><div class="card viz" id="evbox"></div></div>
 <div id="toast" role="status"></div>
@@ -754,6 +754,10 @@ const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const cfgDef=()=>({id:'cfg',tipo:'cfg',ingreso:'08:00',horas:7,dur:45,rec:[{tras:3,min:15},{tras:0,min:10}],bloques:{}});
 const toMin=t=>{const[h,m]=String(t||'08:00').split(':').map(Number);return h*60+(m||0)},fmtH=m=>Math.floor(m/60)+':'+pad(m%60);
 function hBloque(h){const c=S.cfg,du=c.dur||45;let t=toMin(c.ingreso)+(h-1)*du;for(const r of c.rec)if(r.tras>0&&h>r.tras)t+=r.min;return{ini:t,fin:t+du}}
+const ACT={col:'Trabajo colegiado',mat:'Preparación de material pedagógico',ppff:'Atención a padres de familia',tut:'Tutoría',coord:'Coordinación pedagógica',ref:'Reforzamiento escolar'};
+const esAct=v=>typeof v==='string'&&v.startsWith('act:');
+const actNom=v=>{const [,k,...r]=v.split(':');return k==='otro'?(r.join(':')||'Otra actividad'):(ACT[k]||'Actividad')};
+const ACT_C='#7a7068';
 const diasClase=a=>new Set(Object.entries(S.cfg.bloques).filter(([,v])=>v===a.id).map(([k])=>+k.split('-')[0]));
 const horasDia=(a,d)=>Object.entries(S.cfg.bloques).filter(([k,v])=>v===a.id&&+k.split('-')[0]===d).map(([k])=>+k.split('-')[1]).sort((x,y)=>x-y);
 const wd=f=>{const g=parse(f).getDay();return g>=1&&g<=5?g:0};
@@ -769,9 +773,13 @@ function pendientes(a,per){const n=new Date(),m=n.getHours()*60+n.getMinutes(),t
   return diasDeClase(a,per).filter(f=>{if(a.asis[f]||diaSusp(a,f))return false;if(f===t){const hs=horasDia(a,wd(f));if(!hs.length||m<hBloque(hs[0]).ini)return false}return true})}
 const enRango=(a,per,f)=>{const R=rango(a,per);return f>=R.ini&&f<=R.fin};
 const horasReg=(a,per)=>Object.keys(a.asis).filter(f=>per==null||per==='anual'||enRango(a,per,f)).reduce((t,f)=>t+Math.max(0,horasDia(a,wd(f)).length-horasSusp(a,f).size),0);
+function totAct(){const t={};Object.values(S.cfg.bloques).forEach(v=>{if(esAct(v)){const n=actNom(v);t[n]=(t[n]||0)+1}});return t}
+function vResumenJornada(){const ta=totAct(),hc=Object.values(S.cfg.bloques).filter(v=>S.aulas[v]).length,hn=Object.values(ta).reduce((x,y)=>x+y,0);if(!hc&&!hn)return'';
+  return `<p class="legend">${hn?Object.entries(ta).map(([n,k])=>`<span><i style="--c:${ACT_C}"></i>${esc(n)}: ${k} h</span>`).join(''):''}<span><b>Horas de clase: ${hc}</b></span>${hn?`<span><b>Horas no lectivas: ${hn}</b></span>`:''}<span><b>Total de la jornada semanal: ${hc+hn} horas pedagógicas</b></span></p>`}
 function vHorario(){const c=S.cfg,hoyD=new Date().getDay(),ca=claseAhora(),ids=Object.keys(S.aulas);
   const tot={};Object.values(c.bloques).forEach(id=>{if(S.aulas[id])tot[id]=(tot[id]||0)+1});
   const fila=h=>{const b=hBloque(h);return `<tr><th style="white-space:nowrap">${h}.ª hora<br><span class="mut" style="font-weight:400">${fmtH(b.ini)}–${fmtH(b.fin)}</span></th>${DIAS.map((_,i)=>{const d=i+1,id=c.bloques[d+'-'+h],a=S.aulas[id],now=ca&&ca.ahora&&d===hoyD&&ca.h===h;
+    if(esAct(id))return `<td style="padding:3px;${d===hoyD?'background:var(--bg)':''}"><button class="hc on hact" data-act="hcel" data-k="${d}-${h}" style="--c:${ACT_C};--m:14%" aria-label="${DIAS[i]} ${h}.ª hora: ${esc(actNom(id))}, sin estudiantes"><b>${esc(actNom(id))}</b><span>Sin estudiantes</span></button></td>`;
     return `<td style="padding:3px;${d===hoyD?'background:var(--bg)':''}"><button class="hc${a?' on':''}" data-act="hcel" data-k="${d}-${h}" style="${a?`--c:${colorAula(id)};--m:${mixG(gradoDe(a))}%`:''};${now?'outline:3px solid var(--br);outline-offset:-3px':''}" aria-label="${DIAS[i]} ${h}.ª hora${a?': '+esc(a.nombre+' '+a.area):', libre'}">${a?`<b>${gradoDe(a)?`<i class="gb">${gradoDe(a)}°</i>`:''}${esc(a.nombre)}</b><span>${esc(a.area)}</span>${now?'<em>Ahora</em>':''}`:'<span class="mut">+</span>'}</button></td>`}).join('')}</tr>`};
   let filas='';for(let h=1;h<=c.horas;h++){filas+=fila(h);const r=c.rec.find(x=>x.tras===h&&x.min>0);if(r)filas+=`<tr><th class="mut" style="font-weight:400">${c.rec.indexOf(r)===0?'Recreo':'Descanso'}</th><td colspan="5" class="mut" style="text-align:center;font-size:13px;padding:4px">${fmtH(hBloque(h).fin)}–${fmtH(hBloque(h).fin+r.min)} · ${r.min} min</td></tr>`}
   return `<div class="viz"><h2>Mi horario</h2>${avisoResp()}
@@ -781,6 +789,7 @@ function vHorario(){const c=S.cfg,hoyD=new Date().getDay(),ca=claseAhora(),ids=O
   <div class="scroll card"><table class="hor"><thead><tr><th></th>${DIAS.map((d,i)=>`<th class="c" style="${i+1===hoyD?'color:var(--br)':''}">${d}${i+1===hoyD?' · hoy':''}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>
   ${Object.keys(tot).length?`<p class="legend" style="margin-top:10px">${[...new Set(Object.keys(tot).map(id=>S.aulas[id].area))].map(ar=>`<span><i style="--c:${areaColor(ar)}"></i>${esc(ar)}</span>`).join('')}<span>· Cada área tiene su color; el tono se intensifica de 1.° a 5.° y el número indica el grado.</span></p>
   <p class="legend">${Object.entries(tot).sort((x,y)=>gradoDe(S.aulas[x[0]])-gradoDe(S.aulas[y[0]])).map(([id,n])=>`<span>${esc(S.aulas[id].nombre)} · ${esc(S.aulas[id].area)}: ${n} h semanales</span>`).join('')}</p>`:''}
+  ${vResumenJornada()}
   <details class="cmp card" style="padding:12px 16px;margin-top:12px"><summary>Ajustar las horas del colegio</summary>
     <div class="bar" style="margin:10px 0 0"><span style="font-weight:600;font-size:14px">Jornada:</span><button class="btn" data-act="jorn" data-j="ebr">EBR · 7 horas</button><button class="btn" data-act="jorn" data-j="jec">JEC · 9 horas</button><span class="mut" style="font-size:13px">Hoy termina a las ${fmtH(hBloque(c.horas).fin)}</span></div><div class="two" style="margin-top:10px">
     <label>Hora de ingreso<input type="time" id="hing" value="${esc(c.ingreso)}"></label>
@@ -793,19 +802,27 @@ function vHorario(){const c=S.cfg,hoyD=new Date().getDay(),ca=claseAhora(),ids=O
 function abrirCelda(k){const [d,h]=k.split('-').map(Number),b=hBloque(h),id=S.cfg.bloques[k],a=S.aulas[id],sig=d+'-'+(h+1);evoSid='h';
   const ids=Object.keys(S.aulas).sort((x,y)=>S.aulas[x].nombre.localeCompare(S.aulas[y].nombre));
   $('#evbox').innerHTML=`<div class="top"><div><h2 style="margin:0">${DIAS[d-1]} · ${h}.ª hora</h2><span class="mut">${fmtH(b.ini)} a ${fmtH(b.fin)}</span></div><button class="btn" id="evx">Cerrar</button></div>
+  ${esAct(id)?`<div class="card" style="padding:14px;margin-top:12px;border-left:8px solid ${ACT_C}"><b style="font-size:19px">${esc(actNom(id))}</b><p class="mut" style="margin:4px 0 0">Actividad sin estudiantes: cuenta en tu jornada, pero no genera asistencia ni clases pendientes.</p>
+    <div class="bar" style="margin:12px 0 0"><button class="btn dan" data-h="quitar">Quitar de esta hora</button></div></div><h3 class="evh">Cambiar por un aula</h3>`:''}
   ${a?`<div class="card" style="padding:14px;margin-top:12px;border-left:8px solid ${colorAula(id)}"><b style="font-size:19px">${esc(a.nombre)} · ${esc(a.area)}</b><p class="mut" style="margin:4px 0 0">${a.estudiantes.length} estudiantes</p>
     <div class="bar" style="margin:12px 0 0"><button class="btn pri" data-h="ir">${d===new Date().getDay()?'Tomar asistencia de hoy':'Ir al aula'}</button><button class="btn dan" data-h="quitar">Quitar de esta hora</button></div></div><h3 class="evh">Cambiar por otra aula</h3>`:''}
   ${ids.filter(x=>x!==id).length?`${a?'':'<h3 class="evh">Asignar un aula que ya tienes</h3>'}<div class="bar">${ids.filter(x=>x!==id).map(x=>`<button class="btn" data-h="usar" data-a="${esc(x)}" style="border-left:6px solid ${colorAula(x)}">${esc(S.aulas[x].nombre)} · ${esc(S.aulas[x].area)}</button>`).join('')}</div>`:''}
   <h3 class="evh">Crear un aula nueva en esta hora</h3><div class="two"><label>Grado y sección<input type="text" id="hn" placeholder="Por ejemplo, 3.° A"></label><label>Área<input type="text" id="ha" list="hareas" placeholder="Por ejemplo, Matemática"></label></div>
   <datalist id="hareas">${Object.values(CNEB).map(x=>`<option value="${x.t}">`).join('')}</datalist>
   ${h<S.cfg.horas?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="hsig"${!S.cfg.bloques[sig]?' checked':''} style="width:20px;height:20px">Ocupa también la ${h+1}.ª hora (${fmtH(hBloque(h+1).ini)}–${fmtH(hBloque(h+1).fin)})</label>`:''}
-  <div class="bar" style="margin:12px 0 0"><button class="btn pri" data-h="crear">Crear y asignar</button></div>`;
+  <div class="bar" style="margin:12px 0 0"><button class="btn pri" data-h="crear">Crear y asignar</button></div>
+  <h3 class="evh">${esAct(id)?'Cambiar por otra actividad sin estudiantes':'O registrar una actividad sin estudiantes'}</h3>
+  <p class="mut" style="margin:0 0 6px;font-size:14px">Horas de tu jornada que trabajas fuera del aula. Se ven en el horario y salen al imprimirlo, pero no piden asistencia.</p>
+  <div class="bar">${Object.entries(ACT).filter(([k])=>'act:'+k!==id).map(([k,t])=>`<button class="btn" data-h="act" data-v="act:${k}" style="border-left:6px solid ${ACT_C}">${t}</button>`).join('')}</div>
+  <div class="bar" style="margin:6px 0 0"><input type="text" id="hact" maxlength="60" placeholder="Otra actividad (ej. Comisión de calidad)" style="flex:1 1 220px"><button class="btn" data-h="actotro">Asignar</button></div>`;
   $('#evo').classList.add('on');$('#evx').onclick=cerrarEvo;
   const asignar=aid=>{S.cfg.bloques[k]=aid;if($('#hsig')?.checked)S.cfg.bloques[sig]=aid;mark(S.cfg);cerrarEvo();render()};
   $('#evbox').querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{const t=x.dataset.h;
     if(t==='ir'){S.cur=id;S.nueva=false;S.tab='asis';S.fecha=hoy();cerrarEvo();render();return}
     if(t==='quitar'){delete S.cfg.bloques[k];mark(S.cfg);cerrarEvo();render();return}
     if(t==='usar'){asignar(x.dataset.a);return}
+    if(t==='act'){asignar(x.dataset.v);toast(`${actNom(x.dataset.v)} registrada en tu horario`);return}
+    if(t==='actotro'){const v=$('#hact').value.trim().replace(/:/g,' ');if(!v){$('#hact').focus();toast('Escribe el nombre de la actividad');return}asignar('act:otro:'+v);toast(`${v} registrada en tu horario`);return}
     if(t==='crear'){const n=$('#hn').value.trim(),ar=$('#ha').value.trim();if(!n){$('#hn').focus();toast('Escribe el grado y la sección');return}
       const na=nuevaAula(n,ar||'Sin área');mark(na);S.tab='hor';asignar(na.id);toast(`Aula ${n} creada. Agrega sus estudiantes en “Aula y estudiantes” o desde el SIAGIE.`)}});
 }
@@ -849,17 +866,19 @@ async function imprimirHorario(){const c=S.cfg,D=infD();if(!Object.keys(c.bloque
   const head=new TableRow({tableHeader:true,children:[celda([tx('Hora',{b:1})],{fill:'E7E4DF',w:14}),...DIAS.map(d=>celda([tx(d,{b:1,sz:20})],{fill:'E7E4DF',w:17.2}))]});
   const filas=[head];
   for(let h=1;h<=c.horas;h++){const b=hBloque(h);
-    filas.push(new TableRow({height:{value:720,rule:HeightRule.ATLEAST},children:[celda([tx(h+'.ª hora',{b:1}),tx(fmtH(b.ini)+' – '+fmtH(b.fin),{sz:16})],{fill:'F6F4F1'}),...DIAS.map((_,i)=>{const a=S.aulas[c.bloques[(i+1)+'-'+h]];if(!a)return celda([tx('')]);const k=AC[areaKey(a.area)]||['#5b6472'];
+    filas.push(new TableRow({height:{value:720,rule:HeightRule.ATLEAST},children:[celda([tx(h+'.ª hora',{b:1}),tx(fmtH(b.ini)+' – '+fmtH(b.fin),{sz:16})],{fill:'F6F4F1'}),...DIAS.map((_,i)=>{const v=c.bloques[(i+1)+'-'+h],a=S.aulas[v];if(esAct(v))return celda([tx(actNom(v),{b:1,sz:18}),tx('Sin estudiantes',{sz:14,col:'666666'})],{fill:'ECE9E5'});if(!a)return celda([tx('')]);const k=AC[areaKey(a.area)]||['#5b6472'];
       return celda([tx(a.nombre,{b:1,sz:20}),tx(a.area,{sz:16})],{fill:mezclaHex(k[0],Math.min(60,mixG(gradoDe(a))*1.4))})})]}));
     const r=c.rec.find(x=>x.tras===h&&x.min>0);if(r)filas.push(new TableRow({children:[celda([tx(c.rec.indexOf(r)===0?'Recreo':'Descanso',{sz:16})],{fill:'EFEFEF'}),celda([tx(`${fmtH(b.fin)} – ${fmtH(b.fin+r.min)} · ${r.min} min`,{sz:16,col:'555555'})],{span:5,fill:'EFEFEF'})]}))}
   const tot={};Object.values(c.bloques).forEach(id=>{if(S.aulas[id])tot[id]=(tot[id]||0)+1});
   const resumen=Object.entries(tot).sort((x,y)=>gradoDe(S.aulas[x[0]])-gradoDe(S.aulas[y[0]])).map(([id,n])=>`${S.aulas[id].nombre} ${S.aulas[id].area}: ${n} h`).join('   ·   ');
-  const totalH=Object.values(tot).reduce((t,n)=>t+n,0);
+  const ta=totAct(),hn=Object.values(ta).reduce((x,y)=>x+y,0),totalH=Object.values(tot).reduce((t,n)=>t+n,0)+hn;
+  const resumen2=[`Horas de clase: ${totalH-hn}`,...(hn?[`Horas no lectivas: ${hn} (${Object.entries(ta).map(([n,k])=>n+' '+k+' h').join(', ')})`]:[]),`Total: ${totalH} horas pedagógicas semanales`].join('   ·   ');
   const doc=new Document({creator:D.doc||'Docente',title:'Horario de clases',sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:720,bottom:720,left:720,right:720}}},children:[
     tx('HORARIO DE CLASES',{b:1,sz:30,after:60}),tx([D.ie,D.doc?'Docente: '+D.doc:''].filter(Boolean).join('   ·   '),{sz:20,after:60}),
     tx(`Jornada de ${c.horas} horas pedagógicas de ${c.dur||45} minutos · ingreso ${fmtH(toMin(c.ingreso))} · salida ${fmtH(hBloque(c.horas).fin)} · ${totalH} horas semanales`,{sz:18,col:'555555',after:160}),
     new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:filas}),
-    new Paragraph({spacing:{before:160},children:[new TextRun({text:resumen,font:F,size:16,color:'444444'})]})]}]});
+    new Paragraph({spacing:{before:160},children:[new TextRun({text:resumen,font:F,size:16,color:'444444'})]}),
+    new Paragraph({spacing:{before:80},children:[new TextRun({text:resumen2,font:F,size:16,bold:true,color:'333333'})]})]}]});
   const blob=await Packer.toBlob(doc);await guardar(limpiaArch(`Horario de clases ${D.doc||''}.docx`.replace(/\s+\.docx$/,'.docx')),blob)}
 /* ---------- calendario escolar ---------- */
 const FERIADOS_2027=[['2027-01-01','Año Nuevo'],['2027-03-25','Jueves Santo'],['2027-03-26','Viernes Santo'],['2027-05-01','Día del Trabajo'],['2027-06-07','Batalla de Arica y Día de la Bandera'],['2027-06-29','San Pedro y San Pablo'],['2027-07-23','Día de la Fuerza Aérea del Perú'],['2027-07-28','Fiestas Patrias'],['2027-07-29','Fiestas Patrias'],['2027-08-06','Batalla de Junín'],['2027-08-30','Santa Rosa de Lima'],['2027-10-08','Combate de Angamos'],['2027-11-01','Todos los Santos'],['2027-12-08','Inmaculada Concepción'],['2027-12-09','Batalla de Ayacucho'],['2027-12-25','Navidad']];
@@ -1323,7 +1342,9 @@ const JORN={ebr:{t:'EBR',ingreso:'08:00',horas:7,dur:45,rec:[{tras:3,min:30},{tr
 const ABR=[[/\b(mat|matem\w*)\b/,'mat'],[/\b(cyt|cta|c\s*y\s*t|ct|cien\w*\s*y\s*tec\w*)\b/,'cyt'],[/\b(ept|etra|educ\w*\s*para\s*el\s*trabajo)\b/,'ept'],[/\b(ingl\w*|ing)\b/,'ing'],[/\b(dpcc|fcc|pfrh|dppcc)\b/,'dpcc'],[/\b(ccss|cc\s*ss|hge|soc\w*)\b/,'ccss'],[/\b(com|comunic\w*)\b/,'com'],[/\b(ef|edf|educ\w*\s*fis\w*|fisica)\b/,'ef'],[/\b(ayc|arte\w*)\b/,'arte'],[/\b(er|rel\w*)\b/,'rel']];
 const GR={primer:1,primero:1,segundo:2,tercer:3,tercero:3,cuarto:4,quinto:5};
 function horaTxt(t){const m=[...String(t).matchAll(/(\d{1,2})\s*[:.h]\s*(\d{2})/g)].map(x=>{let h=+x[1];if(h<7)h+=12;return h*60+(+x[2])});return m.length>=2?{ini:m[0],fin:m[1]}:null}
-function celdaClase(t){const raw=String(t).replace(/\s+/g,' ').trim(),n=nk(raw);if(!n||/\btutor/.test(n))return n?{tut:true,raw}:null;
+function celdaClase(t){const raw=String(t).replace(/\s+/g,' ').trim(),n=nk(raw);if(!n)return null;
+  if(/colegiad/.test(n))return{act:'col',raw};if(/\bmaterial/.test(n)||/preparacion/.test(n))return{act:'mat',raw};if(/padres|ppff|pp ff|apoderad|atencion a la familia/.test(n))return{act:'ppff',raw};
+  if(/coordinacion/.test(n))return{act:'coord',raw};if(/reforzamiento/.test(n))return{act:'ref',raw};if(/\btutor/.test(n))return{act:'tut',tut:true,raw};
   const tk=raw.replace(/["“”'.,()\-–]/g,' ').split(/\s+/).filter(Boolean);let g=0,sec='',gi=-1;
   for(let i=0;i<tk.length&&gi<0;i++){const x=tk[i],m=x.match(/^([1-5])\s*(?:°|º|ro|do|to|er|mo|ero)?([A-Ea-e])?$/i);
     if(m){g=+m[1];gi=i;if(m[2])sec=m[2].toUpperCase();continue}const w=nk(x);if(GR[w]){g=GR[w];gi=i}}
@@ -1347,9 +1368,9 @@ async function leerHorarioWord(file){await lib('lib/mammoth.browser.min.js','mam
   const t0=cls.find(f=>f.ti)?.ti;if(t0){cfg.ingreso=pad(Math.floor(t0.ini/60))+':'+pad(t0.ini%60);cfg.dur=Math.max(30,Math.min(60,t0.fin-t0.ini))}
   let ri=0;for(let i=1;i<cls.length;i++){const a=cls[i-1].ti,b=cls[i].ti;if(a&&b&&b.ini-a.fin>=5&&ri<2){cfg.rec[ri++]={tras:i,min:b.ini-a.fin}}}
   if(!ri){let n=0;best.forEach(f=>{if(f.rec&&ri<2){cfg.rec[ri++]={tras:n,min:f.ti?f.ti.fin-f.ti.ini:15}}else if(!f.rec)n++})}
-  const clases=new Map(),bloques={},tut=[];cls.forEach((f,i)=>{for(const d in f.cel){const c=celdaClase(f.cel[d]);if(!c)continue;if(c.tut){tut.push(c.raw);continue}
+  const clases=new Map(),bloques={},tut=[],acts=[];cls.forEach((f,i)=>{for(const d in f.cel){const c=celdaClase(f.cel[d]);if(!c)continue;if(c.act){bloques[d+'-'+(i+1)]='act:'+c.act;if(c.tut)tut.push(c.raw);else acts.push(c.raw);continue}
     const key=c.nombre&&c.k?c.nombre+'|'+c.k:'raw|'+nk(c.raw);if(!clases.has(key))clases.set(key,{key,nombre:c.nombre,area:c.area,raw:c.raw,horas:0});clases.get(key).horas++;bloques[d+'-'+(i+1)]=key}});
-  return{name:file.name,cfg,clases:[...clases.values()],bloques,tut:[...new Set(tut)]}}
+  return{name:file.name,cfg,clases:[...clases.values()],bloques,tut:[...new Set(tut)],acts:[...new Set(acts)],nact:Object.values(bloques).filter(esAct).length}}
 function vImpHor(){const I=S.himp;if(!I)return'';const ex=Object.values(S.aulas);
   const match=c=>ex.find(a=>nk(a.nombre)===nk(c.nombre)&&areaKey(a.area)&&areaKey(a.area)===areaKey(c.area));
   return `<div class="card" style="padding:16px;margin-bottom:16px;border-left:6px solid var(--br)"><h3 style="margin:0 0 4px">Horario leído de ${esc(I.name)}</h3>
@@ -1357,13 +1378,13 @@ function vImpHor(){const I=S.himp;if(!I)return'';const ex=Object.values(S.aulas)
   <div class="scroll"><table><thead><tr><th>Texto en el Word</th><th>Grado y sección</th><th>Área</th><th class="c">Horas</th><th>Aula</th></tr></thead><tbody>
   ${I.clases.map((c,i)=>{const m=match(c);return `<tr><td>${esc(c.raw)}</td><td><input type="text" data-hi="${i}" data-f="nombre" value="${esc(c.nombre)}" placeholder="3.° A" style="width:110px"></td><td><input type="text" data-hi="${i}" data-f="area" list="areas2" value="${esc(c.area)}" placeholder="Área" style="width:200px"></td><td class="c">${c.horas}</td><td>${m?`<span style="color:var(--P);font-weight:700">Usa ${esc(m.nombre)} · ${esc(m.area)}</span>`:(c.nombre?'Se creará nueva':'<span style="color:var(--F)">Falta grado y sección</span>')}</td></tr>`}).join('')}
   </tbody></table></div><datalist id="areas2">${Object.values(CNEB).map(x=>`<option value="${x.t}">`).join('')}</datalist>
-  ${I.tut.length?`<p class="mut" style="font-size:13px">No se importa Tutoría (${I.tut.length} ${I.tut.length>1?'horas':'hora'}): no se califica por competencias.</p>`:''}
+  ${I.nact?`<p class="mut" style="font-size:13px">Además se registrarán ${I.nact} ${I.nact>1?'horas':'hora'} sin estudiantes (${esc([...I.tut.length?['Tutoría']:[],...I.acts].join(', '))}), que cuentan en tu jornada pero no piden asistencia.</p>`:''}
   <div class="bar" style="margin:10px 0 0"><button class="btn pri" data-act="himpok">Aplicar este horario</button><button class="btn" data-act="himpno">Descartar</button></div></div>`}
 function aplicarHorario(){const I=S.himp,ex=Object.values(S.aulas),mapa={};
   for(const c of I.clases){if(!c.nombre)continue;let a=ex.find(x=>nk(x.nombre)===nk(c.nombre)&&nk(x.area)===nk(c.area||'Sin área'))||ex.find(x=>nk(x.nombre)===nk(c.nombre)&&areaKey(x.area)&&areaKey(x.area)===areaKey(c.area));
     if(!a){a=nuevaAula(c.nombre,c.area||'Sin área');ex.push(a);mark(a)}mapa[c.key]=a.id}
   const c=S.cfg;Object.assign(c,{ingreso:I.cfg.ingreso,horas:I.cfg.horas,dur:I.cfg.dur,rec:I.cfg.rec});c.bloques={};
-  for(const k in I.bloques)if(mapa[I.bloques[k]])c.bloques[k]=mapa[I.bloques[k]];mark(c);S.himp=null;S.tab='hor';S.nueva=false;render();toast('Horario aplicado. Revisa que cada clase esté en su hora.')}
+  for(const k in I.bloques){if(esAct(I.bloques[k]))c.bloques[k]=I.bloques[k];else if(mapa[I.bloques[k]])c.bloques[k]=mapa[I.bloques[k]]}mark(c);S.himp=null;S.tab='hor';S.nueva=false;render();toast('Horario aplicado. Revisa que cada clase esté en su hora.')}
 /* ---------- informe para dirección ---------- */
 const INFK='registro-informe-datos';
 let infMem=null;
