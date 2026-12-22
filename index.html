@@ -147,7 +147,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 </style>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando tus aulas…</h2><p class="mut">Un momento, estoy recuperando lo que guardaste.</p></div></main>
 
-<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.21-1920</span></footer>
+<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.21-1938</span></footer>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgm" style="margin-top:0"></p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn" id="dlgno">Cancelar</button><button class="btn pri" id="dlgok">Sí, continuar</button></div></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Evolución del estudiante"><div class="card viz" id="evbox"></div></div>
 <div id="toast" role="status"></div>
@@ -790,7 +790,7 @@ function vHorario(){const c=S.cfg,hoyD=new Date().getDay(),ca=claseAhora(),ids=O
   ${Object.keys(tot).length?`<p class="legend" style="margin-top:10px">${[...new Set(Object.keys(tot).map(id=>S.aulas[id].area))].map(ar=>`<span><i style="--c:${areaColor(ar)}"></i>${esc(ar)}</span>`).join('')}<span>· Cada área tiene su color; el tono se intensifica de 1.° a 5.° y el número indica el grado.</span></p>
   <p class="legend">${Object.entries(tot).sort((x,y)=>gradoDe(S.aulas[x[0]])-gradoDe(S.aulas[y[0]])).map(([id,n])=>`<span>${esc(S.aulas[id].nombre)} · ${esc(S.aulas[id].area)}: ${n} h semanales</span>`).join('')}</p>`:''}
   ${vResumenJornada()}
-  <details class="cmp card" style="padding:12px 16px;margin-top:12px"><summary>Ajustar las horas del colegio</summary>
+  <details class="cmp card" data-sec="horas"${S.plg?.horas?' open':''} style="padding:12px 16px;margin-top:12px"><summary><b style="font-size:17px">Ajustar las horas del colegio</b> <span class="mut" style="font-weight:400;font-size:14px">· jornada, recreos y duración de la hora</span></summary>
     <div class="bar" style="margin:10px 0 0"><span style="font-weight:600;font-size:14px">Jornada:</span><button class="btn" data-act="jorn" data-j="ebr">EBR · 7 horas</button><button class="btn" data-act="jorn" data-j="jec">JEC · 9 horas</button><span class="mut" style="font-size:13px">Hoy termina a las ${fmtH(hBloque(c.horas).fin)}</span></div><div class="two" style="margin-top:10px">
     <label>Hora de ingreso<input type="time" id="hing" value="${esc(c.ingreso)}"></label>
     <label>Horas pedagógicas por día<input type="number" id="hhor" value="${c.horas}" min="1" max="12"></label>
@@ -798,7 +798,7 @@ function vHorario(){const c=S.cfg,hoyD=new Date().getDay(),ca=claseAhora(),ids=O
     <label>Primer recreo después de la hora<input type="number" data-hr="0" data-f="tras" value="${c.rec[0].tras}" min="0" max="12"></label>
     <label>Minutos del primer recreo<input type="number" data-hr="0" data-f="min" value="${c.rec[0].min}" min="0" max="90"></label>
     <label>Segundo recreo después de la hora (0 = no hay)<input type="number" data-hr="1" data-f="tras" value="${c.rec[1].tras}" min="0" max="12"></label>
-    <label>Minutos del segundo recreo<input type="number" data-hr="1" data-f="min" value="${c.rec[1].min}" min="0" max="90"></label></div></details>${vCalendario()}${vEventos()}${vRespaldo()}</div>`}
+    <label>Minutos del segundo recreo<input type="number" data-hr="1" data-f="min" value="${c.rec[1].min}" min="0" max="90"></label></div></details>${vCalendarioP()}${vEventosP()}${vRespaldo()}</div>`}
 function abrirCelda(k){const [d,h]=k.split('-').map(Number),b=hBloque(h),id=S.cfg.bloques[k],a=S.aulas[id],sig=d+'-'+(h+1);evoSid='h';
   const ids=Object.keys(S.aulas).sort((x,y)=>S.aulas[x].nombre.localeCompare(S.aulas[y].nombre));
   $('#evbox').innerHTML=`<div class="top"><div><h2 style="margin:0">${DIAS[d-1]} · ${h}.ª hora</h2><span class="mut">${fmtH(b.ini)} a ${fmtH(b.fin)}</span></div><button class="btn" id="evx">Cerrar</button></div>
@@ -892,6 +892,13 @@ function rango(a,per){const t=hoy();if(per!=null&&per!=='anual'&&calPer(per)){co
   if(calOK()){const ps=S.cfg.cal.per.filter(p=>p.ini&&p.fin).map(p=>p.ini).sort();return{ini:ps[0],fin:t}}
   const lim=new Date();lim.setDate(lim.getDate()-90);const c=a.creado||t,l=ymd(lim);return{ini:c>l?c:l,fin:t}}
 function diasDeClase(a,per){const ds=diasClase(a),out=[];if(!ds.size)return out;const R=rango(a,per);for(const d=parse(R.ini);ymd(d)<=R.fin;d.setDate(d.getDate()+1)){const f=ymd(d);if(ds.has(d.getDay())&&lectivo(f))out.push(f)}return out}
+function plegable(sec,titulo,estado,html){const ab=(S.plg??={})[sec];
+  return `<details class="cmp card plg" data-sec="${sec}"${ab?' open':''} style="padding:12px 16px;margin-top:12px"><summary><b style="font-size:17px">${titulo}</b>${estado?` <span class="mut" style="font-weight:400;font-size:14px">· ${estado}</span>`:''}</summary>${html}</details>`}
+function vCalendarioP(){const c=S.cfg,C=c.cal||{},P=C.tipo==='tri'?PER.tri:PER.bim,t=hoy(),pa=calOK()?perDe(t):-1,va=calOK()?enVac(t):null;
+  const est=!calOK()?'sin fechas registradas':(va?'hoy: '+esc(va.nombre||'vacaciones'):pa>=0?'hoy: '+P[pa]:'hoy fuera del año escolar')+(C.prov?' · fechas provisionales':'');
+  return plegable('cal','Calendario escolar',est,vCalendario().replace(/^<div class="card" style="[^"]*">/,'<div style="margin-top:8px">').replace('<b style="font-size:17px">Calendario escolar</b><br>',''))}
+function vEventosP(){const n=(S.cfg.eventos||[]).length;
+  return plegable('ev',`Días sin clases o con horas perdidas (${n})`,n?'toca para ver, trasladar o quitar':'aún no hay registros',vEventos().replace(/^<div class="card" style="[^"]*">/,'<div style="margin-top:8px">').replace(/<b style="font-size:17px">Días sin clases o con horas perdidas \(\d+\)<\/b>/,'<span></span>'))}
 function vCalendario(){const c=S.cfg;c.cal??={tipo:'bim',per:[{},{},{},{}],vac:[]};const C=c.cal,P=C.tipo==='tri'?PER.tri:PER.bim,t=hoy(),pa=perDe(t),va=enVac(t);
   const fer=(c.eventos||[]).filter(e=>e.motivo==='Feriado').length;
   return `<div class="card" style="padding:14px 16px;margin-top:12px"><div class="top"><div><b style="font-size:17px">Calendario escolar</b><br><span class="mut" style="font-size:14px">${C.prov?'<b style="color:var(--T)">Fechas provisionales: marco nacional 2027, con bimestres estimados.</b> ':''}${calOK()?(va?'Hoy: '+esc(va.nombre||'vacaciones'):pa>=0?'Hoy: '+P[pa]:'Hoy está fuera del año escolar'):'Registra las fechas de cada periodo según la calendarización de tu institución.'}</span></div>
@@ -1642,6 +1649,7 @@ function abrirEvo(sid){const a=cur(),s=a.estudiantes.find(x=>x.id===sid);if(!s)r
   const draw=()=>{drawLine(a,s);drawBars(a,s)};draw();evoRO?.disconnect();if(window.ResizeObserver){evoRO=new ResizeObserver(draw);evoRO.observe($("#evbox"))}}
 function cerrarEvo(){$('#evo').classList.remove('on');evoRO?.disconnect();evoRO=null;evoSid=null}
 $('#evo').addEventListener('click',e=>{if(e.target.id==='evo')cerrarEvo()});
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sec)(S.plg??={})[d.dataset.sec]=d.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-obs]');if(!b)return;e.preventDefault();e.stopPropagation();abrirObs(b.dataset.au,b.dataset.obs)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;e.preventDefault();e.stopPropagation();abrirFam(b.dataset.au,b.dataset.fam)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tray]');if(!b)return;e.preventDefault();e.stopPropagation();abrirTray(S.fileA,b.dataset.tray)},true);
