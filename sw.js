@@ -1,5 +1,5 @@
 /* Service worker del Registro de aula: guarda el aplicativo en el equipo para usarlo sin internet. */
-const VERSION = '2026.12.21-1938-3f615222';
+const VERSION = '2026.12.22-0655-d79e297d';
 const CACHE = 'registro-aula-' + VERSION;
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "fuentes/schibsted-grotesk-latin-400-normal.woff2", "fuentes/schibsted-grotesk-latin-600-normal.woff2", "fuentes/schibsted-grotesk-latin-700-normal.woff2", "fuentes/schibsted-grotesk-latin-800-normal.woff2", "icons/apple-touch-icon.png", "icons/favicon.png", "icons/icono-192.png", "icons/icono-512.png", "icons/icono-maskable-192.png", "icons/icono-maskable-512.png", "lib/docx.umd.js", "lib/jszip.min.js", "lib/mammoth.browser.min.js", "lib/pdfmake.min.js", "lib/vfs_fonts.js", "lib/xlsx.full.min.js"];
 

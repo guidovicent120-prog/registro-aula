@@ -60,6 +60,7 @@ nav.tabs button[aria-selected=true]{opacity:1;border-color:#fff}
   <button role="tab" data-tab="seg">Seguimiento</button>
   <button role="tab" data-tab="cons">Consolidado</button>
   <button role="tab" data-tab="inf">Informes</button>
+  <button role="tab" data-tab="fin">Fin de año</button>
   <button role="tab" data-tab="sia">SIAGIE</button>
 </div></nav>
 
@@ -147,7 +148,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 </style>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando tus aulas…</h2><p class="mut">Un momento, estoy recuperando lo que guardaste.</p></div></main>
 
-<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.21-1938</span></footer>
+<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.22-0655</span></footer>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgm" style="margin-top:0"></p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn" id="dlgno">Cancelar</button><button class="btn pri" id="dlgok">Sí, continuar</button></div></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Evolución del estudiante"><div class="card viz" id="evbox"></div></div>
 <div id="toast" role="status"></div>
@@ -313,7 +314,7 @@ function rowsToNames(rows){
   return limpia(rows.map(r=>({n:r[bc],d:dv(r,dc)})));
 }
 const libs={};
-function lib(url,g){return libs[g]??=new Promise((ok,ko)=>{if(window[g])return ok();const s=document.createElement('script');s.src=url;s.onload=()=>window[g]?ok():ko();s.onerror=ko;document.head.appendChild(s)})}
+function lib(url,g){if(window[g])return Promise.resolve();return libs[g]??=new Promise((ok,ko)=>{const carga=n=>{const s=document.createElement('script');s.src=url+(n?(url.includes('?')?'&':'?')+'r='+Date.now():'');const falla=()=>{s.remove();if(n<2)setTimeout(()=>carga(n+1),1200*(n+1));else{delete libs[g];ko()}};s.onload=()=>window[g]?ok():falla();s.onerror=falla;document.head.appendChild(s)};carga(0)})}
 async function leerNomina(file){
   const ext=(file.name.split('.').pop()||'').toLowerCase();
   if(ext==='doc')throw new Error('doc');
@@ -361,7 +362,7 @@ function render(){
   sel.innerHTML=ids.map(i=>`<option value="${esc(i)}"${i===S.cur&&!S.nueva?' selected':''}>${esc(S.aulas[i].nombre)} · ${esc(S.aulas[i].area)}</option>`).join('')+`<option value="__new"${S.nueva?' selected':''}>+ Nueva aula</option>`;
   document.querySelectorAll('nav.tabs button').forEach(b=>{b.setAttribute('aria-selected',String(!S.nueva&&b.dataset.tab===S.tab));b.disabled=!ids.length&&b.dataset.tab!=='hor'});
   if(S.tab==='hor'&&!S.nueva){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab==='hor')));$('#main').innerHTML=vHorario();return}
-  $('#main').innerHTML=S.nueva||!cur()?vNueva():{asis:vAsis,notas:vNotas,cond:vCond,seg:vSeg,cons:vCons,inf:vInf,sia:vSia,aula:vAula}[S.tab]();
+  $('#main').innerHTML=S.nueva||!cur()?vNueva():{asis:vAsis,notas:vNotas,cond:vCond,seg:vSeg,cons:vCons,inf:vInf,fin:vFin,sia:vSia,aula:vAula}[S.tab]();
 }
 function vNueva(){
   const hay=Object.keys(S.aulas).length;
@@ -586,6 +587,8 @@ $('#main').addEventListener('click',e=>{
   if(act==='evo'){abrirEvo(b.dataset.s);return}
   if(act==='dlword'){descargarWord();return}
   if(act==='resp'){respaldar().then(()=>toast('Respaldo descargado. Guárdalo fuera del equipo.'));return}
+  if(act==='anxRev'){abrirAnx(S.anxA);return}
+  if(act==='anxW'){descargarAnx(S.anxA);return}
   if(act==='trayW'||act==='trayP'){descargarTray(S.fileA,$('#fls').value,act==='trayW'?'docx':'pdf');return}
   if(act==='fileDl'){descargarFile(S.fileA,$('#fls').value,{desc:$('#fld').checked,apo:$('#flap').checked});return}
   if(act==='siaup'){$('#fsia').value='';$('#fsia').click();return}
@@ -659,6 +662,9 @@ $('#main').addEventListener('change',e=>{
   if(t.dataset.sc){const [ji,ai,num]=t.dataset.sc.split('|');siaJobs[ji].areas[ai].map[num]=t.value;render();return}
   if(t.dataset.scc){const [ji,ai,ri,num]=t.dataset.scc.split('|'),j=siaJobs[ji],ar=j.areas[ai],f=filasSia(j,ar)[ri],au=S.aulas[ar.aula];if(!f?.s)return;(au.conc??={})[concK(f.s,j.perIdx,ar.sheet+num)]=t.value.trim();mark(au);render();return}
   if(t.id==='fla'){S.fileA=t.value;render();return}
+  if(t.id==='anxA'){S.anxA=t.value;render();return}
+  if(t.id==='anxU'){infSet('ugel',t.value.trim());return}
+  if(t.id==='anxR'||t.id==='anxT'){const a=S.aulas[S.anxA];if(a){anxDe(a)[t.id==='anxR'?'ret':'tra']=Math.max(0,parseInt(t.value)||0);mark(a)}return}
   if(t.id==='iie'){infSet('ie',t.value.trim());return}
   if(t.id==='idoc'){infSet('doc',t.value.trim());return}
   if(t.id==='iper'){infCfg().per=t.value==='anual'?'anual':Number(t.value);render();return}
@@ -910,6 +916,172 @@ function vCalendario(){const c=S.cfg;c.cal??={tipo:'bim',per:[{},{},{},{}],vac:[
   ${C.vac.length?C.vac.map(v=>`<div class="bar" style="margin:0 0 6px"><input type="text" data-cv="${v.id}|nombre" value="${esc(v.nombre||'')}" style="flex:1 1 200px" aria-label="Nombre"><input type="date" data-cv="${v.id}|ini" value="${esc(v.ini||'')}" aria-label="Desde"><input type="date" data-cv="${v.id}|fin" value="${esc(v.fin||'')}" aria-label="Hasta"><button class="btn dan" data-act="calvdel" data-i="${v.id}" style="min-height:40px">Quitar</button></div>`).join(''):'<p class="mut" style="margin:0 0 6px">Sin vacaciones registradas.</p>'}
   <div class="bar" style="margin:6px 0 0"><button class="btn" data-act="calvadd">Agregar vacaciones</button><button class="btn" data-act="calmarco">Cargar marco nacional 2027</button><button class="btn" data-act="calfer">${fer?'Revisar feriados nacionales 2027':'Cargar feriados nacionales 2027'}</button></div>
   <p class="mut" style="font-size:13px;margin:8px 0 0">Con estas fechas, la asistencia se cuenta por periodo, las vacaciones no figuran como clases pendientes y el informe muestra las clases programadas de cada periodo. Los feriados se agregan a «Días sin clases»; si el Gobierno traslada alguno o declara días no laborables, corrígelo allí.</p></div>`}
+/* ---------- Anexo 01: informe de la gestión de los aprendizajes (fin de año) ---------- */
+const NIV4=['C','B','A','AD'],NIVCOL={C:'E03131',B:'F2C200',A:'2F9E44',AD:'1F3A6B'};
+const ANX_ACT=[
+  ['Planificación de actividades para el logro de los aprendizajes',['Planificación anual, unidades de aprendizaje y sesiones','Materiales o recursos educativos utilizados y/o elaborados']],
+  ['Acompañamiento y seguimiento a los estudiantes en sus unidades de aprendizaje',['Mediación pedagógica y acompañamiento en sus unidades de aprendizaje','Soporte socioemocional a los estudiantes']],
+  ['Recojo, revisión de evidencias y retroalimentación a estudiantes',['Revisión de evidencias y registro de evaluación','Retroalimentación a estudiantes']],
+  ['Trabajo con padres de familia',['Comunicación y coordinación con padres de familia','Orientación, sensibilización e información sobre el aprendizaje de sus hijos']],
+  ['Trabajo colegiado y participación en acciones formativas',['Participación en reuniones de trabajo colegiado','Participación en cursos, talleres y otros']]];
+const ANX_COL=['¿Qué hice?','¿Qué resultados alcancé?','¿Qué dificultades se presentaron?','¿Qué evidencias tengo sobre lo trabajado?'];
+const pct1=(n,N)=>N?(Math.round(n/N*1000)/10).toFixed(1).replace('.',','):'0,0';
+const ordP=p=>String(p).split(' ')[0];
+function anxDe(a){return a.anx1??={}}
+function anxCalc(a){const u=a.umbral,est=a.estudiantes;
+  const tiene=s=>a.evals.some(e=>a.notas[s.id]?.[e.id]!=null)||Object.values(a.asis).some(d=>d[s.id]);
+  const asis=est.filter(tiene),N=asis.length,cs=new Map(asis.map(s=>[s.id,consol(a,s)]));
+  const pers=a.periodos.map((p,i)=>({p,i})).filter(({i})=>asis.some(s=>cs.get(s.id).comp.some(q=>q.per[i]!=null)));
+  const comps=a.comps.map((c,ci)=>{
+    const tab=pers.map(({i})=>{const k={C:0,B:0,A:0,AD:0};asis.forEach(s=>{const v=cs.get(s.id).comp[ci].per[i];if(v!=null)k[nivel(v,u)]++});return k});
+    let sub=0,man=0,baj=0;asis.forEach(s=>{const v=cs.get(s.id).comp[ci].per.map((x,i)=>[x,i]).filter(z=>z[0]!=null);if(v.length<2)return;const d=NIV4.indexOf(nivel(v[v.length-1][0],u))-NIV4.indexOf(nivel(v[0][0],u));d>0?sub++:d<0?baj++:man++});
+    const evs=a.evals.filter(e=>e.comp===c.id),malas=evs.map(e=>({e,n:asis.filter(s=>typeof a.notas[s.id]?.[e.id]==='number'&&a.notas[s.id][e.id]<u.nota).length,np:asis.filter(s=>a.notas[s.id]?.[e.id]==='NP').length})).filter(x=>x.n||x.np).sort((x,y)=>(y.n+y.np)-(x.n+x.np));
+    const aad=tab.map(k=>k.A+k.AD),fin=tab[tab.length-1]||{C:0,B:0,A:0,AD:0};
+    return{c,tab,aad,fin,sub,man,baj,evs,malas,np:malas.reduce((t,x)=>t+x.np,0)}});
+  const rec=asis.map(s=>({s,q:cs.get(s.id).comp.filter(q=>q.fin!=null&&q.fin<u.nota)})).filter(x=>x.q.length);
+  const obs=asis.flatMap(s=>(a.obs||[]).filter(o=>o.sid===s.id&&!o.res));
+  let reg=0,pres=0;asis.forEach(s=>{const st=stats(a,s,'anual');reg+=st.reg;pres+=st.c.P+st.c.T});
+  const bajaAsis=asis.filter(s=>{const st=stats(a,s,'anual');return st.reg>=u.minClases&&st.pct<u.asis}).length;
+  const H=k=>Object.values(S.cfg.bloques).filter(v=>v==='act:'+k).length;
+  return{N,mat:est.length,asis,pers,comps,rec,obs,pctAsis:reg?pres/reg:null,bajaAsis,hMat:H('mat'),hPP:H('ppff'),hCol:H('col'),nApo:est.filter(tieneApo).length,nSeg:asis.filter(s=>{const e=stats(a,s).est;return e==='obs'||e==='riesgo'}).length}}
+function anxTextos(a,K){const lb=p=>String(p).replace(/Bimestre|Trimestre/,m=>m.toLowerCase()),g=gradoTxt(a.nombre),an=anioEsc(),P=K.pers.map(x=>x.p),p0=lb(P[0]||'I Bimestre'),pn=lb(P[P.length-1]||p0),ct=K.comps,N=K.N,pl=(n,s1,s2)=>`${n} ${n===1?s1:s2}`;
+  const per=/trim/i.test(p0)?'trimestres':'bimestres',ciclo=gradoDe(a)<=2?'VI':'VII',sub=ct.reduce((t,x)=>t+x.sub,0),nEv=a.evals.length,np=ct.reduce((t,x)=>t+x.np,0);
+  const barr={};K.obs.forEach(o=>{if(o.pre&&PRE_MAP[o.pre]&&(o.tipo==='deb'||o.tipo==='barr')){const t=PRE_MAP[o.pre][3]||PRE_MAP[o.pre][2];barr[t]=(barr[t]||0)+1}});
+  const topB=Object.entries(barr).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([t,n])=>t.replace(/\.$/,'').toLowerCase()+` (${n})`);
+  const T={};const set=(i,j,k,v)=>T[`t${i}${j}${k}`]=v;
+  set(0,0,0,`Elaboré la planificación curricular anual del área para ${g}${a.unidades?.length?`, ${pl(a.unidades.length,'unidad de aprendizaje','unidades de aprendizaje')}`:''} y las sesiones de aprendizaje correspondientes.`);
+  set(0,0,1,`Las ${nEv} evaluaciones registradas cubrieron ${ct.filter(x=>x.evs.length).length} de las ${ct.length} competencias del área.`);
+  const pocas=ct.filter(x=>x.evs.length<K.pers.length);set(0,0,2,pocas.length?`${pocas.map(x=>x.c.corto).join(' y ')} ${pocas.length>1?'tuvieron':'tuvo'} pocas evaluaciones registradas, lo que limitó su seguimiento.`:'');
+  set(0,0,3,'Planificación curricular anual, unidades y sesiones de aprendizaje.');
+  set(0,1,0,K.hMat?`Dediqué ${pl(K.hMat,'hora pedagógica','horas pedagógicas')} semanales de mi horario a la preparación de material pedagógico.`:'');
+  set(0,1,3,'Separatas, fichas, guías y materiales elaborados para el área.');
+  set(1,0,0,`Brindé atención diferenciada a los estudiantes en seguimiento o que requerían apoyo${K.nSeg?` (${K.nSeg} al cierre del año)`:''}${K.obs.length?` y registré ${pl(K.obs.length,'observación','observaciones')} sobre su desempeño`:''}.`);
+  set(1,0,1,K.pers.length>1?`Entre el ${p0} y el ${pn}, se registraron ${pl(sub,'avance de nivel','avances de nivel')} en las competencias del área.`:'');
+  set(1,0,2,topB.length?`Las dificultades más frecuentes registradas fueron: ${topB.join('; ')}.`:'');
+  set(1,0,3,'Registro auxiliar, cuaderno de observaciones y fichas de seguimiento.');
+  set(1,1,1,K.pctAsis!=null?`La asistencia promedio del grupo fue ${Math.round(K.pctAsis*100)} %.`:'');
+  set(1,1,2,K.bajaAsis?`${pl(K.bajaAsis,'estudiante tuvo','estudiantes tuvieron')} asistencia por debajo del ${Math.round(a.umbral.asis*100)} %.`:'');
+  set(1,1,3,'Registro de asistencia y cuaderno de observaciones.');
+  set(2,0,0,`Registré ${pl(nEv,'evaluación','evaluaciones')} en las competencias del área y consolidé los niveles de logro por ${per.slice(0,-1)}.`);
+  set(2,0,1,`Niveles de logro registrados para los ${N} estudiantes asistentes en ${pl(K.pers.length,per.slice(0,-1),per)}.`);
+  set(2,0,2,np?`Se registraron ${pl(np,'trabajo no presentado','trabajos no presentados')}.`:'');
+  set(2,0,3,'Registro auxiliar de evaluación y reportes del SIAGIE.');
+  set(2,1,1,K.pers.length>1?`Entre el ${p0} y el ${pn}, ${pl(sub,'avance de nivel','avances de nivel')} por competencia.`:'');
+  set(2,1,3,'Evidencias de los estudiantes con observaciones escritas.');
+  set(3,0,0,K.hPP?`Atendí a los padres de familia en ${pl(K.hPP,'hora pedagógica','horas pedagógicas')} semanales de mi horario.`:'');
+  set(3,0,1,`Cuento con datos de contacto de ${K.nApo} de ${K.mat} apoderados.`);
+  set(3,0,3,'Registro de atención a padres de familia y actas de reunión.');
+  set(3,1,3,'Registro de atención a padres de familia.');
+  set(4,0,0,K.hCol?`Participé en el trabajo colegiado durante ${pl(K.hCol,'hora pedagógica','horas pedagógicas')} semanales.`:'');
+  set(4,0,3,'Actas de las reuniones colegiadas con los acuerdos firmados.');
+  T.just=`El presente informe da cuenta del cumplimiento de mis funciones como docente del área de ${a.area} en ${g}, durante el año escolar ${an}, y del análisis de los niveles de logro alcanzados por los estudiantes en las ${ct.length} competencias del área a lo largo de los ${per}. Las cifras provienen de mi registro de evaluación; los porcentajes se calculan sobre los estudiantes asistentes.`;
+  ct.forEach((x,ci)=>{const f=x.fin,lab=i=>ordP(P[i]);
+    x.interp=x.tab.length?`El porcentaje A + AD fue ${yLista(x.aad.map((v,i)=>`${pct1(v,N)} % en el ${i?lab(i):p0}`))}, con ${yLista(NIV4.slice().reverse().filter(n=>f[n]).map(n=>`${f[n]} en ${n}`))} al cierre.${x.tab.length>1?` Entre el ${ordP(P[0])} y el ${pn}, ${x.sub} de ${N} estudiantes subieron de nivel, ${x.man} se mantuvieron y ${x.baj?x.baj+' bajaron':'ninguno bajó'}.`:''}`:'Sin calificaciones registradas en esta competencia.';
+    T['c'+ci+'sit']=`Al término del ${pn}, ${f.A+f.AD} de ${N} estudiantes están en A o AD${f.B?`, ${f.B} en B`:''}${f.C?` y ${f.C} en C`:''}.`;
+    const dif=[];if(x.malas.length)dif.push(`Las evaluaciones con más estudiantes por debajo de ${a.umbral.nota} fueron: ${x.malas.slice(0,3).map(m=>`${m.e.nombre.trim()} (${m.n+m.np} de ${N}${m.np?`, ${m.np} NP`:''})`).join('; ')}.`);
+    for(let i=1;i<x.aad.length;i++)if(x.aad[i]<x.aad[i-1]){dif.push(`El avance no fue lineal: el porcentaje A + AD bajó del ${lab(i-1)} al ${lab(i)} ${per.slice(0,-1)}.`);break}
+    if(x.evs.length<K.pers.length)dif.push('Pocas evaluaciones registradas para esta competencia.');
+    T['c'+ci+'dif']=dif.join(' ');T['c'+ci+'trab']='';
+    T['c'+ci+'estr']=f.B+f.C?`Atención focalizada a los ${f.B+f.C} estudiantes que terminan en B o C, con actividades graduadas y retroalimentación con criterios desde el inicio del año.`:'Mantener el nivel alcanzado con retos que amplíen los aprendizajes.'});
+  const orden=ct.filter(x=>x.tab.length).slice().sort((x,y)=>y.aad[y.aad.length-1]-x.aad[x.aad.length-1]),C=[],R=[];
+  C.push(K.rec.length?`${pl(K.rec.length,'estudiante termina','estudiantes terminan')} el año con al menos una competencia del área por debajo de ${a.umbral.nota}, por lo que ${K.rec.length===1?'pasa':'pasan'} a recuperación pedagógica.`:`Ningún estudiante asistente terminó el año con una competencia del área por debajo de ${a.umbral.nota}, por lo que el área no registra estudiantes que pasen a recuperación pedagógica.`);
+  orden.forEach(x=>C.push(`En «${x.c.nombre}», el porcentaje A + AD llegó a ${pct1(x.aad[x.aad.length-1],N)} % al cierre${x.tab.length>1?`; ${x.sub} de ${N} estudiantes subieron de nivel en el año`:''}.`));
+  if(orden.length>1)C.push(`La competencia con mayor logro fue «${orden[0].c.corto}» y la de menor logro, «${orden[orden.length-1].c.corto}».`);
+  if(orden.length){const w=orden[orden.length-1];R.push(`Priorizar «${w.c.nombre}» en la programación ${+an+1}, con más actividades y evaluaciones en cada ${per.slice(0,-1)}. Meta: más del 60 % de estudiantes en A + AD.`)}
+  R.push(`Hacer seguimiento individual, desde el I ${per.slice(0,-1)} de ${+an+1}, a los estudiantes que terminan en B o C, en coordinación con tutoría y con las familias.`);
+  if(topB.length)R.push(`Considerar en la planificación las condiciones que más afectaron el aprendizaje: ${topB.map(t=>t.replace(/ \(\d+\)$/,'')).join('; ')}.`);
+  R.push('Usar situaciones y datos del entorno productivo de la comunidad como contexto para las actividades y evaluaciones.');
+  T.concl=C.map((t,i)=>`${i+1}. ${t}`).join('\n');T.prop=R.map((t,i)=>`${i+1}. ${t}`).join('\n');T.ciclo=ciclo;return T}
+const anxRefs=()=>[`Resolución Ministerial N.° 751-2026-MINEDU`,`Resolución Viceministerial N.° 094-2020-MINEDU`,`Resolución Viceministerial N.° 048-2024-MINEDU`].join('\n');
+function vFin(){const ids=Object.keys(S.aulas).sort((x,y)=>S.aulas[x].nombre.localeCompare(S.aulas[y].nombre));S.anxA=S.aulas[S.anxA]?S.anxA:(S.cur||ids[0]);const a=S.aulas[S.anxA];
+  return `<h2>Informes de fin de año</h2><p class="mut" style="margin:-6px 0 14px">Los dos documentos que se entregan al término del año escolar: el informe de la gestión de los aprendizajes (Anexo 01) y la ficha de trayectoria de cada estudiante (Anexo 03).</p>
+  ${a?vAnx1(a,ids):''}${vFileSec()}`}
+function vAnx1(a,ids){const K=anxCalc(a),X=anxDe(a),D=infD(),N=K.N;
+  const filas=K.comps.map(x=>`<tr><td style="font-weight:600">${esc(x.c.corto)}</td>${K.pers.map((_,i)=>`<td class="c">${x.tab[i]?pct1(x.aad[i],N)+' %':'—'}</td>`).join('')}<td class="c">${x.tab.length?`${x.fin.C}·${x.fin.B}·${x.fin.A}·${x.fin.AD}`:'—'}</td></tr>`).join('');
+  return `<h2 style="font-size:22px">Anexo 01 · Informe de la gestión de los aprendizajes</h2>
+  <div class="card form" style="max-width:none;margin-bottom:16px">
+    <p class="mut" style="margin:0;font-size:14px">Un informe por aula y área. El aplicativo calcula las tablas de niveles de logro por competencia y ${/trim/i.test(a.periodos[0])?'trimestre':'bimestre'}, los gráficos, su interpretación y la situación final, y propone un borrador de cada texto a partir de tus registros, tu horario y tu cuaderno de observaciones. Con «Revisar y completar» lees y corriges todo antes de descargar.</p>
+    <div class="two tg"><label>Aula<select class="f" id="anxA">${ids.map(i=>`<option value="${esc(i)}"${i===S.anxA?' selected':''}>${esc(S.aulas[i].nombre)} · ${esc(S.aulas[i].area)}</option>`).join('')}</select></label>
+    <label>UGEL<input type="text" id="anxU" value="${esc(D.ugel??'Ayabaca')}"></label>
+    <label>Estudiantes retirados<input type="number" min="0" id="anxR" value="${esc(X.ret??0)}"></label><label>Estudiantes trasladados<input type="number" min="0" id="anxT" value="${esc(X.tra??0)}"></label></div>
+    <p style="margin:0">Matriculados: <b>${K.mat}</b> · Asistentes: <b>${N}</b> (con al menos una nota o una asistencia registrada) · Porcentajes sobre los asistentes.</p>
+    ${K.pers.length?`<div class="scroll"><table><thead><tr><th>Competencia</th>${K.pers.map(x=>`<th class="c">A + AD ${esc(ordP(x.p))}</th>`).join('')}<th class="c">Cierre C·B·A·AD</th></tr></thead><tbody>${filas}</tbody></table></div>`:'<p style="margin:0;color:var(--T);font-weight:600">Aún no hay calificaciones en esta aula: el informe saldría sin tablas.</p>'}
+    <p style="margin:0">${K.rec.length?`<b style="color:var(--F)">${K.rec.length} ${K.rec.length===1?'estudiante pasa':'estudiantes pasan'} a recuperación</b> en esta área.`:'Ningún estudiante pasa a recuperación en esta área.'}</p>
+    <div class="bar" style="margin:0"><button class="btn" data-act="anxRev">Revisar y completar</button><button class="btn pri" data-act="anxW">Descargar Anexo 01 en Word</button></div></div>`}
+function abrirAnx(aid){const a=S.aulas[aid];if(!a)return;evoSid='x';const X=anxDe(a),K=anxCalc(a),T=anxTextos(a,K),P=K.pers.map(x=>x.p);
+  const ta=(k,lab,r=2)=>`<label style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:8px"><span style="display:flex;justify-content:space-between;gap:8px;align-items:end">${lab}${T[k]?`<button type="button" class="evb" data-xbase="${k}" style="font-weight:400;white-space:nowrap">Editar el texto automático</button>`:''}</span><textarea id="ax_${k}" rows="${r}" maxlength="3000" placeholder="${T[k]?'Automático: '+esc(T[k]):'Escribe aquí'}">${esc(X[k]??'')}</textarea></label>`;
+  $('#evbox').innerHTML=`<div class="top"><div><h2 style="margin:0">Anexo 01 · ${esc(a.nombre)} · ${esc(a.area)}</h2><span class="mut">El texto gris es el borrador automático y saldrá en el Word si dejas el cuadro vacío; lo que escribas lo reemplaza.</span></div><button class="btn" id="evx">Cerrar</button></div>
+  <h3 class="evh">Datos, referencias y justificación</h3>
+  <div class="two tg"><label>Fecha del informe<input type="date" id="ax_fecha" value="${esc(X.fecha||hoy())}"></label></div>
+  <label style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:8px">Referencias (una por línea)<textarea id="ax_refs" rows="3">${esc(X.refs??anxRefs())}</textarea></label>
+  ${ta('just','Justificación',3)}
+  <h3 class="evh">Informe cualitativo</h3>
+  ${ANX_ACT.map(([act,tareas],i)=>`<details class="cmp card" style="padding:10px 14px;margin-top:8px"${i===0?' open':''}><summary><b>Actividad N.° 0${i+1}: ${esc(act)}</b></summary>${tareas.map((t,j)=>`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--ln)"><b style="font-size:15px">${esc(t)}</b>${ANX_COL.map((c,k)=>ta(`t${i}${j}${k}`,c)).join('')}</div>`).join('')}</details>`).join('')}
+  <h3 class="evh">Análisis por competencia</h3>
+  ${K.comps.map((x,ci)=>`<details class="cmp card" style="padding:10px 14px;margin-top:8px"><summary><b>${esc(x.c.nombre)}</b></summary><p class="mut" style="font-size:14px">${esc(x.interp)}</p>${ta('c'+ci+'sit','Situación real del estudiante al término del '+(P[P.length-1]||'año'))}${ta('c'+ci+'dif','Dificultades pedagógicas')}${ta('c'+ci+'trab',`¿Qué trabajaremos según los estándares para lograr la competencia? (ciclo ${T.ciclo})`)}${ta('c'+ci+'estr','Estrategias de mejora (propuesta de mejora)')}</details>`).join('')}
+  <h3 class="evh">Conclusiones y propuestas</h3>${ta('concl','Conclusiones generales',6)}${ta('prop',`Propuestas y/o sugerencias para el año ${+anioEsc()+1}`,5)}
+  <div class="bar" style="margin:12px 0 0"><button class="btn pri" id="axok">Guardar</button><button class="btn" id="axw">Guardar y descargar Word</button></div>`;
+  $('#evo').classList.add('on');$('#evx').onclick=cerrarEvo;
+  document.querySelectorAll('[data-xbase]').forEach(b=>b.onclick=()=>{const t=$('#ax_'+b.dataset.xbase);if(!t.value.trim())t.value=T[b.dataset.xbase];t.focus()});
+  const save=()=>{document.querySelectorAll('#evbox [id^="ax_"]').forEach(el=>{const k=el.id.slice(3),v=el.value.trim();if(k==='refs'&&v===anxRefs())delete X[k];else if(v)X[k]=v;else delete X[k]});mark(a)};
+  $('#axok').onclick=()=>{save();cerrarEvo();render();toast('Anexo 01 guardado')};
+  $('#axw').onclick=()=>{save();cerrarEvo();render();descargarAnx(a.id)}}
+function anxGraf(x,P,N){const W=900,H=330,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const top=Math.max(1,...x.tab.map(k=>Math.max(k.C,k.B,k.A,k.AD))),y0=H-60,hh=y0-50,gx=60,gw=(W-gx-20)/Math.max(1,x.tab.length),bw=Math.min(34,gw/6);
+  g.font='bold 18px Arial';g.fillStyle='#333';g.textAlign='center';g.fillText(x.c.corto.toUpperCase(),W/2,26);
+  g.strokeStyle='#ddd';g.lineWidth=1;g.font='12px Arial';g.fillStyle='#777';g.textAlign='right';
+  for(let i=0;i<=top;i+=Math.max(1,Math.ceil(top/6))){const y=y0-hh*i/top;g.beginPath();g.moveTo(gx,y);g.lineTo(W-20,y);g.stroke();g.fillText(String(i),gx-8,y+4)}
+  x.tab.forEach((k,i)=>{const cx=gx+gw*i+gw/2;['AD','A','B','C'].forEach((n,j)=>{const v=k[n],bx=cx+(j-2)*bw*1.15,h=hh*v/top;g.fillStyle='#'+NIVCOL[n];g.fillRect(bx,y0-h,bw,h);g.fillStyle='#333';g.font='12px Arial';g.textAlign='center';g.fillText(String(v),bx+bw/2,y0-h-5)});
+    g.fillStyle='#444';g.font='13px Arial';g.fillText(String(P[i]).toUpperCase(),cx,y0+20)});
+  let lx=W/2-110;['AD','A','B','C'].forEach(n=>{g.fillStyle='#'+NIVCOL[n];g.fillRect(lx,H-24,12,12);g.fillStyle='#333';g.textAlign='left';g.font='13px Arial';g.fillText(n,lx+16,H-14);lx+=60});
+  const b64=cv.toDataURL('image/png').split(',')[1],bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8}
+async function descargarAnx(aid){const a=S.aulas[aid];if(!a)return;const K=anxCalc(a),T=anxTextos(a,K),X=anxDe(a),D=infD(),P=K.pers.map(x=>x.p),N=K.N,v=k=>X[k]??T[k]??'';
+  toast('Preparando el Anexo 01…');try{await lib('lib/docx.umd.js','docx')}catch(e){toast('No se pudo cargar el generador de Word. Revisa tu conexión.');return}
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType,VerticalAlign,PageOrientation,ImageRun,HeightRule}=docx,F='Arial',TW=15398;
+  const run=(t,o={})=>new TextRun({text:String(t??''),font:F,size:o.sz||20,bold:o.b,italics:o.i,underline:o.u?{}:undefined,color:o.col});
+  const par=(t,o={})=>new Paragraph({alignment:o.al||AlignmentType.JUSTIFIED,spacing:{before:o.bf??0,after:o.af??80},indent:o.ind?{left:o.ind}:undefined,keepNext:o.kn,shading:o.hl?{type:ShadingType.CLEAR,fill:o.hl,color:'auto'}:undefined,children:Array.isArray(t)?t:String(t??'').split('\n').flatMap((l,i)=>i?[new TextRun({break:1}),run(l,o)]:[run(l,o)])});
+  const cel=(c,w,o={})=>new TableCell({width:{size:Math.round(TW*w/100),type:WidthType.DXA},columnSpan:o.span,verticalAlign:o.va||VerticalAlign.TOP,shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:40,bottom:40,left:60,right:60},children:Array.isArray(c)?c:[par(c,{b:o.b,al:o.al||AlignmentType.LEFT,af:0,sz:o.sz||18,col:o.col})]});
+  const tab=(W,rows)=>new Table({width:{size:TW,type:WidthType.DXA},columnWidths:W.map(x=>Math.round(TW*x/100)),layout:docx.TableLayoutType.FIXED,rows});
+  const tr=(cells,o={})=>new TableRow({cantSplit:true,tableHeader:o.th,height:o.h?{value:o.h,rule:HeightRule.ATLEAST}:undefined,children:cells});
+  const h1=t=>par(t,{b:1,sz:22,bf:180,af:80,kn:1,al:AlignmentType.LEFT});
+  const ch=[];
+  ch.push(par(D.ie||'Institución Educativa',{al:AlignmentType.CENTER,sz:26,col:'1F3A6B',af:40}),par(`INFORME DE LA GESTIÓN DE LOS APRENDIZAJES ${anioEsc()}`,{al:AlignmentType.CENTER,b:1,sz:26,hl:'FFF2A8',af:40}),
+    par('Análisis de balance pedagógico del nivel de logro de los estudiantes',{al:AlignmentType.CENTER,b:1,sz:22,af:160}),par(`Área curricular: ${a.area}`,{sz:24,b:1,af:120,al:AlignmentType.LEFT}));
+  const fecha=parse(X.fecha||hoy()).toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'});
+  ch.push(h1('I. Datos informativos'),...[['UGEL',D.ugel??'Ayabaca'],['Grado',gradoTxt(a.nombre).replace(/^./,c=>c.toUpperCase())],['Docente',D.doc||''],['Fecha',fecha+'.']].map(([k,x],i)=>par([run(`${'abcd'[i]}. ${k}`,{}),run(`:  ${x}`)],{ind:500,af:20,al:AlignmentType.LEFT})));
+  ch.push(h1('II. Referencias'),...String(X.refs??anxRefs()).split('\n').filter(Boolean).map((r,i)=>par(`${'abcdefgh'[i]||'-'}. ${r}`,{ind:500,af:20,al:AlignmentType.LEFT})));
+  ch.push(h1('III. Justificación'),...String(v('just')).split('\n').filter(l=>l.trim()).map(l=>par(l)));
+  ch.push(h1('IV. Informe cualitativo'),par('Sobre el cumplimiento de funciones docentes en el marco del Buen Desempeño Docente',{ind:300,b:1}));
+  const W5=[16,21,21,21,21];
+  ANX_ACT.forEach(([act,tareas],i)=>{ch.push(par([run(`Actividad N.° 0${i+1}: `,{b:1,u:1}),run(act,{b:1})],{bf:120,kn:1,al:AlignmentType.LEFT}),
+    tab(W5,[tr([cel('Tarea',W5[0],{fill:'00B050',b:1,al:AlignmentType.CENTER}),...ANX_COL.map((c,k)=>cel(c,W5[k+1],{fill:'00B050',b:1,al:AlignmentType.CENTER}))],{th:1}),...tareas.map((t,j)=>tr([cel(t,W5[0],{b:1}),...ANX_COL.map((_,k)=>cel(v(`t${i}${j}${k}`),W5[k+1]))],{h:700}))]))});
+  ch.push(h1('V. Informe cuantitativo'),par('Análisis y eficiencia de los niveles de logro por competencias y '+(/trim/i.test(P[0]||'')?'trimestres':'bimestres'),{b:1,ind:300}),
+    ...[['Número de estudiantes matriculados',K.mat],['Número de estudiantes retirados',X.ret??0],['Número de estudiantes trasladados',X.tra??0],['Número de estudiantes asistentes',N]].map(([k,x])=>par(`${k}:  ${x}`,{ind:500,af:20,al:AlignmentType.LEFT})),
+    par('Los porcentajes de este informe se calculan sobre los estudiantes asistentes.',{i:1,sz:18,bf:60}));
+  const nP=P.length||1,wC=(100)/(nP*8);
+  K.comps.forEach((x,ci)=>{ch.push(par([run(`Competencia ${ci+1}: `,{b:1,u:1}),run(x.c.nombre,{b:1})],{bf:200,kn:1,al:AlignmentType.LEFT}),par('a. Consolidado (número y porcentaje de estudiantes asistentes por nivel de logro)',{ind:300,kn:1}));
+    if(!x.tab.length){ch.push(par('Sin calificaciones registradas en esta competencia.',{i:1}));return}
+    const hdr=tr(P.map(p=>cel(p.toUpperCase(),wC*8,{span:8,fill:'FFE699',b:1,al:AlignmentType.CENTER})),{th:1}),
+      hdr2=tr(P.flatMap(()=>NIV4.map(n=>cel(n,wC*2,{span:2,fill:NIVCOL[n],b:1,al:AlignmentType.CENTER,col:n==='B'?'000000':'FFFFFF'})))),
+      hdr3=tr(P.flatMap(()=>NIV4.flatMap(()=>[cel('N.°',wC,{al:AlignmentType.CENTER,sz:16,b:1}),cel('%',wC,{al:AlignmentType.CENTER,sz:16,b:1})]))),
+      dat=tr(x.tab.flatMap(k=>NIV4.flatMap(n=>[cel(String(k[n]),wC,{al:AlignmentType.CENTER,sz:16}),cel(pct1(k[n],N),wC,{al:AlignmentType.CENTER,sz:16})])));
+    ch.push(new Table({width:{size:TW,type:WidthType.DXA},columnWidths:Array(nP*8).fill(Math.round(TW/(nP*8))),layout:docx.TableLayoutType.FIXED,rows:[hdr,hdr2,hdr3,dat]}));
+    ch.push(par('b. Estadístico',{ind:300,bf:120,kn:1}),new Paragraph({alignment:AlignmentType.CENTER,keepNext:true,children:[new ImageRun({data:anxGraf(x,P,N),transformation:{width:620,height:227}})]}),
+      par(`Nota. Número de estudiantes asistentes por nivel de logro y ${/trim/i.test(P[0])?'trimestre':'bimestre'}. Fuente: registro de evaluación del docente, ${anioEsc()}.`,{i:1,sz:16}),par(x.interp,{bf:60}),
+      par('c. Análisis cualitativo de la caracterización de los estudiantes en relación a su nivel de logro',{ind:300,bf:120,kn:1}));
+    const W4=[25,25,25,25];ch.push(tab(W4,[tr([`Situación real del estudiante al término del ${P[P.length-1]}`,'Dificultades pedagógicas','¿Qué trabajaremos según los estándares para lograr las competencias?','Estrategias de mejora (propuesta de mejora)'].map((t,k)=>cel(t,W4[k],{fill:'BDD7EE',b:1,al:AlignmentType.CENTER})),{th:1}),
+      tr(['sit','dif','trab','estr'].map((k,j)=>cel(v('c'+ci+k),W4[j])),{h:900})]))});
+  ch.push(h1('VI. Situación final del estudiante'),par('Resolución Viceministerial N.° 094-2020-MINEDU · Resolución Viceministerial N.° 048-2024-MINEDU',{sz:18,i:1}),
+    par(K.rec.length?`Los siguientes estudiantes terminan el año con al menos una competencia del área por debajo de ${a.umbral.nota} y pasan a recuperación pedagógica, según la norma de evaluación vigente.`:`Ningún estudiante asistente terminó el año con una competencia del área por debajo de ${a.umbral.nota}, por lo que no hay estudiantes que pasen a recuperación pedagógica por esta área.`),
+    tab([50,50],[tr([cel('Estudiantes que pasan a recuperación',50,{fill:'FFE699',b:1,al:AlignmentType.CENTER}),cel('Competencia desaprobada',50,{fill:'FFE699',b:1,al:AlignmentType.CENTER})],{th:1}),
+      ...(K.rec.length?K.rec.map(r=>tr([cel(r.s.nombre,50),cel(r.q.map(q=>`${q.c.corto} (${nf2(q.fin)})`).join(', '),50)])):[tr([cel('Ninguno',50,{al:AlignmentType.CENTER}),cel('Ninguna',50,{al:AlignmentType.CENTER})])])]));
+  const pars=t=>String(t||'').split('\n').filter(l=>l.trim()).map(l=>par(l,{al:AlignmentType.LEFT,af:60}));
+  ch.push(h1('VII. Conclusiones generales'),...pars(v('concl')),h1(`VIII. Propuestas y/o sugerencias para el próximo año ${+anioEsc()+1}`),...pars(v('prop')),
+    par('Es todo cuanto tengo que informar a usted, en honor a la verdad.',{bf:200,ind:600}),
+    new Paragraph({spacing:{before:700},alignment:AlignmentType.CENTER,keepNext:true,children:[run('__________________________________________')]}),par(D.doc||'Docente',{al:AlignmentType.CENTER,af:0,kn:1}),par(`Docente del área de ${a.area}`,{al:AlignmentType.CENTER}));
+  const doc=new Document({creator:D.doc||'Docente',title:'Informe de la gestión de los aprendizajes',sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE},margin:{top:850,bottom:850,left:720,right:720}}},children:ch}]});
+  try{const blob=await Packer.toBlob(doc);await guardar(limpiaArch(`Informe final ${anioEsc()} ${a.area} ${a.nombre}.docx`),blob);
+    setTimeout(()=>toast('Revisa los textos y las cifras del Word antes de entregarlo.'),1500)}catch(e){console.error(e);toast('No se pudo generar el Word.')}}
 /* ---------- respaldo y restauración de datos ---------- */
 const RESP_APP='registro-aula-icpa';
 function respDatos(){const aulas=JSON.parse(JSON.stringify(S.aulas));Object.values(aulas).forEach(a=>{delete a.sync});
@@ -1283,7 +1455,7 @@ async function trayPDF(fichas){await lib('lib/pdfmake.min.js','pdfMake');await n
     footer:(c,n)=>({text:`Página ${c} de ${n}`,alignment:'right',fontSize:7.5,color:'#777',margin:[0,10,50,0]})};
   return new Promise(ok=>pdfMake.createPdf(dd,lay).getBlob(ok))}
 function vFileSec(){const ids=Object.keys(S.aulas).sort((x,y)=>S.aulas[x].nombre.localeCompare(S.aulas[y].nombre));S.fileA=S.aulas[S.fileA]?S.fileA:(S.cur||ids[0]);const a=S.aulas[S.fileA];if(!a)return'';const N=TRAY_MAN.length;
-  return `<h2 style="font-size:22px;margin-top:22px">Ficha de trayectoria educativa del estudiante (Anexo N.° 3)</h2>
+  return `<h2 style="font-size:22px;margin-top:22px">Anexo 03 · Ficha de trayectoria educativa del estudiante</h2>
   <div class="card form" style="max-width:none;margin-bottom:16px">
     <p class="mut" style="margin:0;font-size:14px">Formato del Anexo N.° 3 de la Norma Técnica del Año Escolar 2027. El aplicativo llena el grado, las calificaciones, la asistencia y la nota de conducta, y redacta las fortalezas, debilidades, barreras, apoyos y recomendaciones a partir de esos registros. Los datos del estudiante y la familia (secciones I y II) se registran en «Aula y estudiantes» con el botón «Familia». Con «Revisar» puedes leer y corregir cualquier texto antes de descargar.</p>
     <div class="two"><label>Aula<select class="f" id="fla">${ids.map(i=>`<option value="${esc(i)}"${i===S.fileA?' selected':''}>${esc(S.aulas[i].nombre)} · ${esc(S.aulas[i].area)}</option>`).join('')}</select></label>
@@ -1429,7 +1601,7 @@ function vInf(){const C=infCfg(),D=infD(),ids=Object.keys(S.aulas).sort((x,y)=>S
   ${R.map(x=>`<tr><td style="font-weight:600;white-space:nowrap">${esc(x.a.nombre)} · ${esc(x.a.area)}</td><td class="c">${x.res.n}</td><td class="c" style="color:var(--F);font-weight:800">${x.res.apoyo}</td><td class="c" style="color:var(--T);font-weight:800">${x.res.seg}</td><td class="c" style="color:var(--P);font-weight:800">${x.res.ok}</td><td class="c">${numTxt(x.res.prom)}</td><td class="c">${pctTxt(x.res.asis)}</td><td class="c">${x.res.hsem?x.res.prog:'—'}</td><td class="c">${x.res.reg}</td><td class="c">${x.res.hsem?x.res.horas:'—'}</td><td class="c">${x.res.hsem?`${x.res.nd.dias} (${x.res.nd.horas} h)`:'—'}</td><td class="c" style="${x.res.pend?'color:var(--T);font-weight:800':''}">${x.res.hsem?x.res.pend:'—'}</td></tr>`).join('')}</tbody></table></div>
   <p class="legend">Clases y horas hasta hoy, según la asistencia tomada, tu horario y los días sin clases registrados en Mi horario.</p>
   <h3 class="evh">Estudiantes que requieren apoyo</h3>${lista('riesgo','requiere apoyo')}
-  <h3 class="evh">Estudiantes en seguimiento</h3>${lista('obs','está en seguimiento')}`:`<div class="card empty"><p class="mut" style="margin:0">No hay aulas con estudiantes para ese periodo.</p></div>`}${vFileSec()}`}
+  <h3 class="evh">Estudiantes en seguimiento</h3>${lista('obs','está en seguimiento')}`:`<div class="card empty"><p class="mut" style="margin:0">No hay aulas con estudiantes para ese periodo.</p></div>`}<p class="mut" style="margin-top:18px">El informe de la gestión de los aprendizajes (Anexo 01) y la ficha de trayectoria (Anexo 03) están en la pestaña «Fin de año».</p>`}
 const labInf=(R,C)=>C.per==='anual'?'Consolidado anual':(R.length&&R.every(x=>x.lab===R[0].lab)?R[0].lab:['I','II','III','IV'][C.per]+' periodo');
 const limpiaArch=t=>t.replace(/[^\p{L}\d .\-_]/gu,'').replace(/\s+/g,' ').trim();
 async function guardar(filename,data){let dl=null;try{dl=window.claude&&await claude.use('downloads')}catch(e){}
