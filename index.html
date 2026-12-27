@@ -148,7 +148,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 </style>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando tus aulas…</h2><p class="mut">Un momento, estoy recuperando lo que guardaste.</p></div></main>
 
-<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.22-0655</span></footer>
+<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.27-1826</span></footer>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgm" style="margin-top:0"></p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn" id="dlgno">Cancelar</button><button class="btn pri" id="dlgok">Sí, continuar</button></div></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Evolución del estudiante"><div class="card viz" id="evbox"></div></div>
 <div id="toast" role="status"></div>
@@ -1845,7 +1845,8 @@ conectar();
       const avisar=w=>mostrar('Hay una versión nueva del Registro de aula. Tus datos se conservan.','Actualizar ahora',()=>w.postMessage('actualizar'));
       if(reg.waiting&&navigator.serviceWorker.controller)avisar(reg.waiting);
       reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)avisar(w)})});
-      setInterval(()=>reg.update().catch(()=>{}),60*60*1000)}).catch(()=>{})}})();
+      setInterval(()=>reg.update().catch(()=>{}),60*60*1000);
+      navigator.serviceWorker.ready.then(r=>{if(navigator.onLine&&r.active)r.active.postMessage('revisar')})}).catch(()=>{})}})();
 </script>
 </body>
 </html>
