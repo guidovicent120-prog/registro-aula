@@ -44,9 +44,11 @@ header p{margin:4px 0 0;color:#bdb5ab;font-size:14px}
 #qr button:first-child{border-top:0}#qr button.act,#qr button:hover{background:var(--bg)}
 @media(max-width:640px){.hr,.qb{width:100%}#q{width:100%}}
 nav.tabs{background:var(--br)}
-nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
-nav.tabs button{flex:0 0 auto;background:none;border:0;color:#fff;padding:12px 16px;font-weight:700;min-height:50px;border-bottom:4px solid transparent;opacity:.78;white-space:nowrap}
-nav.tabs button[aria-selected=true]{opacity:1;border-color:#fff}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-block:6px}
+nav.tabs button{background:none;border:0;border-radius:9px;color:#fff;padding:8px 6px;font-weight:700;min-height:44px;line-height:1.15}
+nav.tabs button:hover{background:#0002}nav.tabs button:disabled{opacity:.55;cursor:default}
+nav.tabs button[aria-selected=true]{background:#fff;color:#a32a14}nav.tabs button:focus-visible{outline-color:#fff}
+@media(max-width:640px){nav.tabs .wrap{padding-inline:6px;gap:3px}nav.tabs button{font-size:clamp(9.6px,3vw,15px);padding:5px 1px;letter-spacing:-.2px}}
 </style>
 <header><div class="wrap">
   <div><h1>Registro de aula</h1><p>Asistencia, notas y seguimiento de estudiantes</p></div>
@@ -70,6 +72,9 @@ main.wrap{padding-block:20px 70px}
 .ab button[data-k=T].on,.lv.B,.seg.tip button[data-t=leve][aria-pressed=true]{color:#151311}
 .av{margin-top:14px;padding:12px 14px;border-left:6px solid var(--F);background:var(--Fb)}
 #blq{background:#2a2622;color:#f2eee8;border:1px solid #4a433c;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:700}
+.agb{border-left-color:var(--br);background:var(--pan)}.agn{font-style:normal;display:inline-block;min-width:20px;padding:0 5px;border-radius:99px;background:#fff;color:#a32a14;font-size:12px;line-height:20px;font-weight:800}[aria-selected=true] .agn{background:#a32a14;color:#fff}
+.vo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.agh{margin:14px 0 2px;font-size:15px}.agr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0 10px 12px;border-left:4px solid var(--c);margin-top:6px}.agr>div:first-child{flex:1 1 260px;overflow-wrap:anywhere}.agr .btn{min-height:40px;padding:6px 12px;font-size:14px}
 .tapa{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;padding:16px;z-index:100}.tapa.on{display:grid}.tapa .card{width:min(420px,100%);padding:24px}.tapa label{display:block;font-weight:600;margin-bottom:6px}
 .pini{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:250px;max-width:100%}#pinf .pini{width:100%}#pinm{min-height:24px;margin:8px 0;color:var(--xF);font-weight:600}
 @media(max-width:640px){header .wrap{gap:8px;padding-block:10px}header p{display:none}header h1{font-size:22px}header .wrap>div:first-child{flex:1 1 auto}.hr{display:contents}#st{order:1}#blq{order:2}#aula{order:3;flex:1 1 45%;max-width:none}.qb{order:4;flex:1 1 40%;width:auto}#qr{left:auto;right:0}
@@ -157,7 +162,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 <div class="wrap" id="avisos"></div>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando tus aulas…</h2><p class="mut">Un momento, estoy recuperando lo que guardaste.</p></div></main>
 
-<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.28-2</span></footer>
+<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.29</span></footer>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgm" style="margin-top:0"></p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn" id="dlgno">Cancelar</button><button class="btn pri" id="dlgok">Sí, continuar</button></div></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Evolución del estudiante"><div class="card viz" id="evbox"></div></div>
 <div id="toast" role="status"></div>
@@ -222,8 +227,8 @@ function lsLoad(){let r=null;try{r=localStorage.getItem(LS);const o=JSON.parse(r
   if(r)S.dan['lectura-'+Date.now()]=r;return{}}
 const donde=()=>store&&store.nube?'en tu cuenta':'en este equipo';
 /* ---------- avisos de guardado y datos dañados ---------- */
-function avisos(){const n=Object.keys(S.dan).length;$('#avisos').innerHTML=(lsErr?`<div class="card av" role="alert"><b>Los últimos cambios NO se guardaron en este equipo.</b> El almacenamiento está lleno o bloqueado. No cierres esta página: descarga un respaldo ahora y libera espacio. <button class="btn" data-av="resp">Descargar respaldo</button> <button class="btn" data-av="reint">Reintentar</button></div>`:'')
-  +(n?`<div class="card av" role="alert"><b>${n===1?'Un registro guardado está dañado':n+' registros guardados están dañados'} y no se pudo abrir.</b> No se borró: quedó apartado. Descarga la copia antes de descartarlo; un respaldo anterior puede servir para recuperarlo. <button class="btn" data-av="dan">Descargar copia</button> <button class="btn dan" data-av="descarta">Descartar</button></div>`:'')}
+function avisos(){const n=Object.keys(S.dan).length;const html=agBanner()+(lsErr?`<div class="card av" role="alert"><b>Los últimos cambios NO se guardaron en este equipo.</b> El almacenamiento está lleno o bloqueado. No cierres esta página: descarga un respaldo ahora y libera espacio. <button class="btn" data-av="resp">Descargar respaldo</button> <button class="btn" data-av="reint">Reintentar</button></div>`:'')
+  +(n?`<div class="card av" role="alert"><b>${n===1?'Un registro guardado está dañado':n+' registros guardados están dañados'} y no se pudo abrir.</b> No se borró: quedó apartado. Descarga la copia antes de descartarlo; un respaldo anterior puede servir para recuperarlo. <button class="btn" data-av="dan">Descargar copia</button> <button class="btn dan" data-av="descarta">Descartar</button></div>`:'');if(avisos.u!==html){avisos.u=html;$('#avisos').innerHTML=html}}
 /* ---------- una sola pestaña activa ---------- */
 const TAB=nid(),TK=LS+'-activa';let bloq=false;
 function tomarTurno(){try{localStorage.setItem(TK,TAB)}catch(e){try{localStorage.removeItem(TK)}catch(x){}}}
@@ -255,7 +260,7 @@ const pend=new Set();let tm=null,chain=Promise.resolve();
 function mark(a){a.mod=Date.now();lsSave();pend.add(a.id);setSt('Guardando…');clearTimeout(tm);tm=setTimeout(flush,700)}
 function flush(){if(bloq)return;const ids=[...pend];pend.clear();chain=chain.then(async()=>{let ok=true;for(const id of ids){const a=id==='cfg'?S.cfg:S.aulas[id];if(!a)continue;try{await store.save(a)}catch(e){if(e&&e.borrada){delete S.aulas[id];lsSave();if(S.cur===id){S.cur=Object.keys(S.aulas)[0]||null;S.nueva=!S.cur}render();toast('Esa aula fue eliminada en otra pestaña o dispositivo; la quité aquí también.')}else{ok=false;pend.add(id)}}}setSt(ok?okTxt():lsErr?'NO se guardó':'Sin conexión: copia local guardada',ok?'ok':'err')})}
 async function conectar(){
-  tomarTurno();candado();try{S.dan=JSON.parse(localStorage.getItem(LS+'-danadas')||'{}')||{}}catch(e){S.dan={}}
+  tomarTurno();candado();S.dia=hoy();try{S.dan=JSON.parse(localStorage.getItem(LS+'-danadas')||'{}')||{}}catch(e){S.dan={}}
   let db=null,user=null;
   try{if(window.claude&&claude.use){[db,user]=await Promise.race([Promise.all([claude.use('db'),claude.use('user')]),new Promise(r=>setTimeout(()=>r([null,null]),15000))])}}catch(e){}
   if(db&&user){try{const id=await user.id();const base='data/users/'+id;
@@ -408,6 +413,7 @@ function cur(){return S.aulas[S.cur]}
 
 /* ---------- vistas ---------- */
 function render(){
+  avisos();agMarca();
   const sel=$('#aula'),ids=Object.keys(S.aulas).sort((x,y)=>S.aulas[x].nombre.localeCompare(S.aulas[y].nombre));
   sel.style.borderLeft=cur()&&!S.nueva?`6px solid ${colorAula(S.cur)}`:'';
   sel.innerHTML=ids.map(i=>`<option value="${esc(i)}"${i===S.cur&&!S.nueva?' selected':''}>${esc(S.aulas[i].nombre)} · ${esc(S.aulas[i].area)}</option>`).join('')+`<option value="__new"${S.nueva?' selected':''}>+ Nueva aula</option>`;
@@ -439,7 +445,7 @@ function vAsis(){
   return `<h2 style="text-transform:none;margin-bottom:4px">${esc(fl.charAt(0).toUpperCase()+fl.slice(1))}</h2>${vac||fuera?`<p style="margin:0 0 6px;font-weight:700;color:var(--xT)">${vac?esc(vac.nombre||'Vacaciones')+': la asistencia de este día no se cuenta como clase':'Fuera del año escolar según tu calendario: la asistencia de este día no se cuenta en ningún periodo'}</p>`:''}
   <p class="mut" style="margin:0 0 12px">${ct?esc(ct):ds.size?'Este día no tiene clase en tu horario.':'Esta aula aún no tiene horas en <button class="evb" data-act="goh">tu horario</button>.'}${horasSusp(a,f).size?` · <b style="color:var(--xT)">${diaSusp(a,f)?'Sin clases':'Horas perdidas: '+horasSusp(a,f).size}: ${esc(motivoDia(a,f))}</b>${a.sinClase[f]?' <button class="evb" data-act="sincl">Deshacer</button>':' <button class="evb" data-act="goh">Ver en Mi horario</button>'}`:(ct&&!a.asis[f]?' · <button class="evb" data-act="sinc1">No hubo clase este día</button>':'')}</p>
   ${pd.length?`<div class="card" style="padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--T);background:var(--Tb)"><b>Falta registrar la asistencia de ${pd.length} ${pd.length===1?'clase':'clases'}</b><div class="bar" style="margin:8px 0 0">${pd.slice(-8).reverse().map(x=>`<button class="btn" data-act="gof" data-f="${x}" style="min-height:36px;padding:4px 10px;font-size:14px">${esc(parse(x).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}))}</button>`).join('')}${pd.length>8?`<span class="mut" style="font-size:13px">y ${pd.length-8} más</span>`:''}</div></div>`:''}
-  <div class="bar"><button class="btn" data-act="d-" aria-label="Clase anterior">‹</button><input type="date" id="fecha" max="${hoy()}" value="${f}" aria-label="Fecha"><button class="btn" data-act="d+" aria-label="Clase siguiente">›</button>${f!==hoy()?'<button class="btn" data-act="hoy">Hoy</button>':''}
+  ${agAsis(a,f)}<div class="bar"><button class="btn" data-act="d-" aria-label="Clase anterior">‹</button><input type="date" id="fecha" max="${hoy()}" value="${f}" aria-label="Fecha"><button class="btn" data-act="d+" aria-label="Clase siguiente">›</button>${f!==hoy()?'<button class="btn" data-act="hoy">Hoy</button>':''}<button class="btn" data-ag="nuevo" data-a="${a.id}">Agendar</button>
   <span style="flex:1"></span><button class="btn pri" data-act="all">Todos presentes</button>${sin<a.estudiantes.length?'<button class="btn dan" data-act="clr">Borrar día</button>':''}</div>
   <div class="cnt asi">${['P','T','F','J'].map(k=>`<div style="--c:var(--${k})"><b>${c[k]}</b><span>${LBL[k]}</span></div>`).join('')}<div style="--c:var(--ln)"><b>${sin}</b><span>Sin marcar</span></div></div>
   <p class="legend">${['P','T','F','J'].map(k=>`<span><i style="--c:var(--${k})"></i>${k} = ${LBL[k]}</span>`).join('')}<span>· Toca de nuevo para desmarcar · ${nd} ${nd===1?'clase registrada':'clases registradas'}</span></p>
@@ -615,7 +621,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)soyActiva()});
 window.addEventListener('online',()=>{if(pend.size&&store)flush()});
 const inactivo=()=>{if(pinCfg()&&!$('#pin').classList.contains('on')&&Date.now()-ultAct>PIN_MIN*60000)pinTapar()};
 ['pointerdown','keydown'].forEach(k=>document.addEventListener(k,()=>{inactivo();ultAct=Date.now()},true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){inactivo();if(!pinListo)soyActiva()}});setInterval(inactivo,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){inactivo();if(!pinListo){soyActiva();if(S.dia&&S.dia!==hoy()){S.dia=hoy();S.agVisto=false}avisos();agMarca()}}});setInterval(inactivo,15000);
 
 $('#main').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=cur(),act=b.dataset.act;
@@ -692,7 +698,7 @@ $('#main').addEventListener('click',e=>{
   if(act==='adds'){const tot=$('#ae').value.split('\n').filter(x=>x.trim()).length,n=addEst(a,$('#ae').value),up=addEst.upd;if(n||up){mark(a);render()}toast(`${n} ${n===1?'estudiante agregado':'estudiantes agregados'}${up?` · DNI completado en ${up}`:''}${tot>n+up?` · ${tot-n-up} ya estaban en la lista`:''}`);return}
   if(act==='az'){a.estudiantes.sort((x,y)=>x.nombre.localeCompare(y.nombre,'es'));mark(a);render();return}
   if(act==='dels'){const s=a.estudiantes.find(x=>x.id===b.dataset.s);ask(`Se quitará a ${s.nombre} con todos sus registros en esta aula: notas, asistencia, conducta, observaciones y datos de familia. ¿Continuar?`,()=>{a.estudiantes=a.estudiantes.filter(x=>x.id!==s.id);delete a.notas[s.id];delete a.cond[s.id];a.inc=a.inc.filter(x=>x.sid!==s.id);if(a.obs)a.obs=a.obs.filter(x=>a.estudiantes.some(y=>y.id===x.sid));for(const k in a.conc||{})if(k.startsWith(s.id+'|'))delete a.conc[k];for(const f in a.asis){delete a.asis[f][s.id];if(!Object.keys(a.asis[f]).length)delete a.asis[f]}mark(a);render()});return}
-  if(act==='dela'){ask(`Se eliminará el aula ${a.nombre} con todos sus registros. Esta acción no se puede deshacer. ¿Continuar?`,async()=>{delete S.aulas[a.id];pend.delete(a.id);(S.cfg.borradas??=[]).push(a.id);S.cfg.borradas=S.cfg.borradas.slice(-200);for(const k in S.cfg.bloques)if(S.cfg.bloques[k]===a.id)delete S.cfg.bloques[k];mark(S.cfg);lsSave();try{await store.del(a.id)}catch(e){}S.cur=Object.keys(S.aulas)[0]||null;S.nueva=!S.cur;S.tab='asis';render();toast('Aula eliminada')});return}
+  if(act==='dela'){ask(`Se eliminará el aula ${a.nombre} con todos sus registros y sus pendientes de la agenda. Esta acción no se puede deshacer. ¿Continuar?`,async()=>{delete S.aulas[a.id];pend.delete(a.id);(S.cfg.borradas??=[]).push(a.id);S.cfg.borradas=S.cfg.borradas.slice(-200);S.cfg.agenda=ag().filter(x=>x.aula!==a.id);for(const k in S.cfg.bloques)if(S.cfg.bloques[k]===a.id)delete S.cfg.bloques[k];mark(S.cfg);lsSave();try{await store.del(a.id)}catch(e){}S.cur=Object.keys(S.aulas)[0]||null;S.nueva=!S.cur;S.tab='asis';render();toast('Aula eliminada')});return}
   if(act==='copy'){const cs=a.comps;const rows=[[a.nombre+' · '+a.area+' · '+a.periodos[a.perAct]],['N.°','Estudiante',...cs.flatMap(c=>[c.corto+' (nota)',c.corto+' (nivel)']),'Promedio','Nivel','Asistencia del año','Presente','Tardanza','Falta','Justificada','Conducta','Reconocimientos','Faltas leves','Faltas graves','Faltas muy graves','Estado','Motivos']];
     a.estudiantes.forEach((s,i)=>{const st=stats(a,s);rows.push([i+1,s.nombre,...st.comp.flatMap(x=>[x.p??'',x.niv]),st.prom??'',st.niv,st.pct==null?'':Math.round(st.pct*100)+'%',st.c.P,st.c.T,st.c.F,st.c.J,st.cn??'',st.k.pos,st.k.leve,st.k.grave,st.k.mgrave,EST[st.est].t,st.m.join('; ')])});
     const tsv=rows.map(r=>r.join('\t')).join('\n');
@@ -835,6 +841,74 @@ function abrirExp(sid){const a=cur(),s=a.estudiantes.find(x=>x.id===sid);if(!s)r
   $('#exevo').onclick=()=>abrirEvo(sid);$('#exfile').onclick=()=>abrirTray(a.id,sid);
   $('#excp').onclick=()=>{const txt=`${s.nombre} · ${a.nombre} · ${a.area} · ${a.periodos[a.perAct]}\nEstado: ${e.t}\n\n`+B.map(b=>b.h+'\n'+b.p.join('\n')).join('\n\n');navigator.clipboard.writeText(txt).then(()=>toast('Texto copiado: puedes pegarlo en un mensaje o en el acta'),()=>toast('No se pudo copiar en este navegador'))};
 }
+/* ---------- agenda de tareas y exámenes ---------- */
+const AGT={examen:{t:'Examen',c:'var(--F)',b:'var(--Fb)'},tarea:{t:'Tarea',c:'var(--T)',b:'var(--Tb)'},entrega:{t:'Entrega',c:'var(--J)',b:'var(--Jb)'},reunion:{t:'Reunión',c:'var(--P)',b:'var(--Pb)'},otro:{t:'Otro',c:'var(--mut)',b:'var(--bg)'}};
+const AG_EV=['examen','tarea','entrega'];
+const ag=()=>Array.isArray(S.cfg?.agenda)?S.cfg.agenda:S.cfg?(S.cfg.agenda=[]):[];
+const masDias=(f,n)=>{const d=parse(f);d.setDate(d.getDate()+n);return ymd(d)};
+const fCorta=f=>parse(f).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'});
+const agPend=()=>ag().filter(x=>!x.hecho).sort((x,y)=>x.fecha.localeCompare(y.fecha)||(x.creado||0)-(y.creado||0));
+const agTit=x=>{const t=(AGT[x.tipo]||AGT.otro).t;return x.tipo==='otro'||nk(x.txt).startsWith(nk(t))?x.txt:t+': '+x.txt};
+const agAula=x=>S.aulas[x.aula]||null;
+const agEval=x=>{const a=agAula(x);return a&&x.eval?a.evals.find(e=>e.id===x.eval):null};
+/* próxima clase del aula después de f, sin vacaciones ni días suspendidos */
+function agProx(a,f){const ds=a?diasClase(a):new Set();let d=f;for(let i=0;i<150;i++){d=masDias(d,1);const n=parse(d).getDay();if((ds.size?ds.has(n):n%6!==0)&&lectivo(d)&&!(a?diaSusp(a,d):evDia(d).some(e=>!e.horas?.length)))return d}return masDias(f,1)}
+function agAviso(a,f){if(!f)return'';const v=calOK()?enVac(f):null;if(v)return`Ese día cae en «${v.nombre||'vacaciones'}».`;const e=evDia(f).find(e=>!e.horas?.length&&(!e.aulas?.length||(a&&e.aulas.includes(a.id))));if(e)return`Ese día no hay clases: ${e.motivo}${e.detalle?' ('+e.detalle+')':''}.`;
+  if(a&&a.sinClase?.[f])return'Marcaste ese día como sin clase con esta aula.';if(calOK()&&!lectivo(f))return'Ese día está fuera de las clases de tu calendario.';if(a&&diasClase(a).size&&!diasClase(a).has(parse(f).getDay()))return'Ese día no tienes clase con esta aula, según tu horario.';return''}
+/* otros exámenes el mismo día para los mismos estudiantes (misma sección, aunque sea otra área) */
+function agChoque(id,a,f){return a?agPend().filter(x=>x.id!==id&&x.tipo==='examen'&&x.fecha===f&&agAula(x)&&nk(agAula(x).nombre)===nk(a.nombre)):[]}
+function agCuenta(){const t=hoy(),m=masDias(t,1),p=agPend();return{v:p.filter(x=>x.fecha<t).length,h:p.filter(x=>x.fecha===t).length,m:p.filter(x=>x.fecha===m).length}}
+function agBanner(){if(!S.cfg||S.agVisto||(S.tab==='hor'&&!S.nueva))return'';const k=agCuenta(),l=[k.v&&`${k.v} ${k.v===1?'vencido':'vencidos'}`,k.h&&`${k.h} para hoy`,k.m&&`${k.m} para mañana`].filter(Boolean);
+  return l.length?`<div class="card av agb"><b>Agenda:</b> ${yLista(l)}. <button class="btn" data-ag="ver">Ver agenda</button> <button class="btn" data-ag="visto">Entendido</button></div>`:''}
+function agMarca(){const b=document.querySelector('nav.tabs [data-tab=hor]'),k=S.cfg?agCuenta():{v:0,h:0},n=k.v+k.h;b.innerHTML='Mi horario'+(n?` <i class="agn" aria-hidden="true">${n}</i><span class="vo">, ${n} ${n===1?'pendiente':'pendientes'} en la agenda</span>`:'')}
+function agFila(x){const a=agAula(x),k=AGT[x.tipo]||AGT.otro,t=hoy(),ev=agEval(x),w=!x.hecho&&x.fecha>=t?agAviso(a,x.fecha):'',ch=!x.hecho&&x.tipo==='examen'?agChoque(x.id,a,x.fecha):[];
+  return`<div class="agr" style="--c:${k.c};--b:${k.b}"><div><span class="pill">${k.t}</span> <b>${esc(x.txt)}</b><br><span class="mut" style="font-size:14px">${esc(fCorta(x.fecha))}${a?' · '+esc(a.nombre+' · '+a.area):''}${x.nota?' · '+esc(x.nota):''}</span>${w?`<br><b style="font-size:13px;color:var(--xT)">${esc(w)}</b>`:''}${ch.length?`<br><b style="font-size:13px;color:var(--xF)">Hay ${ch.length+1} exámenes ese día para esta sección.</b>`:''}</div>
+  <div class="bar" style="margin:0;gap:6px">${x.hecho?`<button class="btn" data-ag="reabrir" data-i="${x.id}">Reabrir</button>`:`<button class="btn" data-ag="hecho" data-i="${x.id}" aria-label="Marcar como hecho: ${esc(x.txt)}">Hecho</button>`}${a&&AG_EV.includes(x.tipo)&&(x.hecho||x.fecha<=t||ev)?`<button class="btn" data-ag="notas" data-i="${x.id}">${ev?'Ver en Notas':'Pasar a Notas'}</button>`:''}<button class="btn" data-ag="editar" data-i="${x.id}" aria-label="Editar: ${esc(x.txt)}">Editar</button></div></div>`}
+function vAgenda(){const t=hoy(),m=masDias(t,1),s=masDias(t,7),p=agPend(),h=ag().filter(x=>x.hecho).sort((x,y)=>(y.hecho||0)-(x.hecho||0));
+  const g=[['Vencidos',p.filter(x=>x.fecha<t),'var(--xF)'],['Hoy',p.filter(x=>x.fecha===t),'var(--xT)'],['Mañana',p.filter(x=>x.fecha===m),''],['Próximos siete días',p.filter(x=>x.fecha>m&&x.fecha<=s),'']].filter(z=>z[1].length),l=p.filter(x=>x.fecha>s);
+  const ple=(id,ti,L)=>L.length?`<details class="cmp" data-sec="${id}"${S.plg?.[id]?' open':''} style="margin:10px 0 0"><summary>${ti} (${L.length})</summary>${L.slice(0,40).map(agFila).join('')}</details>`:'';
+  return`<section class="card" id="agenda" style="padding:14px 16px;margin-bottom:14px"><div class="top" style="align-items:center;flex-wrap:nowrap"><h3 style="margin:0;font-size:19px;flex:1;min-width:0">Agenda de tareas y exámenes</h3><button class="btn pri" data-ag="nuevo" style="flex:none">Agregar</button></div>
+  ${g.map(([n,L,c])=>`<h4 class="agh"${c?` style="color:${c}"`:''}>${n} (${L.length})</h4>${L.map(agFila).join('')}`).join('')||`<p class="mut" style="margin:8px 0 0">${p.length?'Nada pendiente para los próximos siete días.':'No tienes pendientes. Agrega un examen, una tarea, una entrega o una reunión y te avisaré aquí al abrir la aplicación.'}</p>`}
+  ${ple('aglej','Más adelante',l)}${ple('aghec','Hechos',h)}</section>`}
+/* aviso dentro de Asistencia, para el aula y la fecha que se está viendo */
+function agAsis(a,f){const L=agPend().filter(x=>x.aula===a.id&&x.fecha===f);
+  return`${L.length?`<div class="card" style="padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--br)"><b>${f===hoy()?'Hoy':'Este día'}: ${L.map(x=>esc(agTit(x))).join(' · ')}</b> <button class="evb" data-ag="ver">Ver agenda</button></div>`:''}`}
+function agIcs(x){const a=agAula(x),e=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1'),r=agRango(x),dob=l=>{const o=[];let c='';for(const ch of l){if(new TextEncoder().encode(c+ch).length>73){o.push(c);c=' '}c+=ch}o.push(c);return o.join('\r\n')};
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Registro de aula//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+x.id+'@registro-aula','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),r.dia?'DTSTART;VALUE=DATE:'+r.ini:'DTSTART:'+r.ini,r.dia?'DTEND;VALUE=DATE:'+r.fin:'DTEND:'+r.fin,'SUMMARY:'+e(agNom(x)),...(x.nota?['DESCRIPTION:'+e(x.nota)]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(agNom(x)),'TRIGGER:'+(r.dia?'-PT6H':'-P1D'),'END:VALARM','END:VEVENT','END:VCALENDAR',''].map(dob).join('\r\n')}
+const agNom=x=>agTit(x)+(agAula(x)?` (${agAula(x).nombre} · ${agAula(x).area})`:'');
+/* con clase ese día usa su hora; si no, ocupa el día entero */
+function agRango(x){const a=agAula(x),hs=a?horasDia(a,wd(x.fecha)):[],d=x.fecha.replace(/-/g,'');if(!hs.length)return{dia:true,ini:d,fin:masDias(x.fecha,1).replace(/-/g,'')};const T=m=>d+'T'+pad(Math.floor(m/60))+pad(m%60)+'00';return{ini:T(hBloque(hs[0]).ini),fin:T(hBloque(hs[0]).fin)}}
+const agGoogle=x=>{const r=agRango(x);return'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Lima&text='+encodeURIComponent(agNom(x))+'&dates='+r.ini+'/'+r.fin+(x.nota?'&details='+encodeURIComponent(x.nota):'')};
+function agNotas(x){const a=agAula(x);if(!a)return;let e=agEval(x);if(!e){const p=calOK()?perDe(x.fecha):-1,per=p>=0&&p<a.periodos.length?p:a.perAct,comp=a.comps.some(c=>c.id===x.comp)?x.comp:a.comps[0].id;
+    e=a.evals.find(y=>y.per===per&&y.comp===comp&&nk(y.nombre)===nk(x.txt));if(!e){e={id:nid(),nombre:x.txt,comp,per};a.evals.push(e)}x.eval=e.id;if(!x.hecho)x.hecho=Date.now();mark(S.cfg)}
+  a.perAct=e.per;S.uni='';S.cur=a.id;S.nueva=false;S.tab='notas';mark(a);render();toast(`«${e.nombre}» está en Notas, ${a.periodos[e.per]}. Ya puedes registrar las calificaciones.`)}
+function abrirAg(id,aid){const x=id?ag().find(y=>y.id===id):null;if(id&&!x)return;evoSid='g';const A=Object.values(S.aulas).sort((p,q)=>p.nombre.localeCompare(q.nombre)),a0=x?agAula(x):S.aulas[aid]||null;let tocada=!!x;
+  $('#evbox').innerHTML=`<div class="top"><h2 style="margin:0">${x?'Editar pendiente':'Agregar a la agenda'}</h2><button class="btn" id="evx">Cerrar</button></div>
+  <div class="two tg" style="margin-top:12px"><label>Tipo<select class="f" id="agt">${Object.entries(AGT).map(([k,v])=>`<option value="${k}"${k===(x?.tipo||'examen')?' selected':''}>${v.t}</option>`).join('')}</select></label>
+  <label>Aula<select class="f" id="aga"><option value="">Sin aula (institucional o personal)</option>${A.map(a=>`<option value="${esc(a.id)}"${a===a0?' selected':''}>${esc(a.nombre)} · ${esc(a.area)}</option>`).join('')}</select></label>
+  <label>Fecha<input type="date" id="agf" value="${x?.fecha||agProx(a0,hoy())}"></label><label id="agcl">Competencia<select class="f" id="agc"></select></label></div>
+  <p id="agw" role="status" style="margin:6px 0 0;font-size:14px;font-weight:600;color:var(--xT)"></p>
+  <div class="tg" style="display:grid;gap:12px;margin-top:10px"><label>Nombre<input type="text" id="agx" maxlength="80" value="${esc(x?.txt||'')}" placeholder="Por ejemplo: Examen de fracciones"></label><label>Nota breve (opcional)<input type="text" id="agn" maxlength="200" value="${esc(x?.nota||'')}" placeholder="Por ejemplo: imprimir 18 copias"></label></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn pri" id="agok">Guardar</button>${x?`<a class="btn" id="agg" href="${esc(agGoogle(x))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center">Google Calendar</a><button class="btn" id="agi">Archivo de calendario</button><span style="flex:1"></span><button class="btn dan" id="agd">Eliminar</button>`:''}</div>
+  <p class="mut" style="font-size:13px;margin:10px 0 0">${x?'Google Calendar necesita internet y la cuenta de Google de tu celular: ahí confirmas el evento y eliges cuándo te avisa. Si después cambias la fecha aquí, cámbiala también allá. No escribas nombres de estudiantes en lo que pases a otro calendario.':'La fecha sugerida es tu próxima clase con esa aula. Después de guardar, en «Editar» puedes pasarlo al calendario de tu celular.'}</p>`;
+  const au=()=>S.aulas[$('#aga').value]||null,comp=()=>{const a=au(),on=a&&AG_EV.includes($('#agt').value);$('#agcl').style.display=on?'':'none';const v=$('#agc').value||x?.comp;$('#agc').innerHTML=a?a.comps.map(c=>`<option value="${c.id}"${c.id===v?' selected':''}>${esc(c.corto)}</option>`).join(''):''},
+    av=()=>{const f=$('#agf').value,a=au(),c=$('#agt').value==='examen'?agChoque(id,a,f):[];$('#agw').textContent=[f&&f<hoy()?'Esa fecha ya pasó.':'',agAviso(a,f),c.length?`Esa sección ya tiene examen ese día: ${c.map(y=>y.txt+' ('+agAula(y).area+')').join(', ')}.`:''].filter(Boolean).join(' ')};
+  $('#evo').classList.add('on');$('#evx').onclick=cerrarEvo;$('#agx').focus();comp();av();
+  $('#agt').onchange=()=>{comp();av()};$('#aga').onchange=()=>{if(!tocada)$('#agf').value=agProx(au(),hoy());comp();av()};$('#agf').onchange=()=>{tocada=true;av()};
+  const guarda=()=>{const a=au(),t=$('#agt').value,d={tipo:t,aula:a?a.id:'',fecha:$('#agf').value,txt:$('#agx').value.trim(),nota:$('#agn').value.trim(),comp:a&&AG_EV.includes(t)?$('#agc').value:''};
+    if(!d.fecha){toast('Elige la fecha');return}if(!d.txt){toast('Escribe un nombre');$('#agx').focus();return}
+    const fin=()=>{if(x){if(x.aula!==d.aula)delete x.eval;Object.assign(x,d)}else ag().push({id:nid(),creado:Date.now(),...d});S.agVisto=false;mark(S.cfg);cerrarEvo();render();toast(x?'Cambios guardados':`Agendado para el ${fCorta(d.fecha)}`)};
+    if(t==='examen'&&agChoque(id,a,d.fecha).length&&(!x||x.fecha!==d.fecha||x.aula!==d.aula||x.tipo!==t))ask(`La sección ${a.nombre} ya tiene un examen el ${fCorta(d.fecha)}. ¿Guardar de todas formas?`,fin);else fin()};
+  $('#agok').onclick=guarda;['#agx','#agn'].forEach(q=>$(q).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();guarda()}});
+  if(x){$('#agd').onclick=()=>ask(`Se eliminará «${x.txt}» de la agenda. ¿Continuar?`,()=>{S.cfg.agenda=ag().filter(y=>y.id!==x.id);mark(S.cfg);cerrarEvo();render()});$('#agi').onclick=()=>guardar(limpiaArch(`Agenda ${x.fecha} ${x.txt}.ics`),new Blob([agIcs(x)],{type:'text/calendar;charset=utf-8'}))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b)return;const k=b.dataset.ag,x=ag().find(y=>y.id===b.dataset.i);
+  if(k==='nuevo')abrirAg(null,b.dataset.a);
+  if(k==='ver'){S.tab='hor';S.nueva=false;S.agVisto=true;render();$('#agenda').scrollIntoView({block:'start'})}
+  if(k==='visto'){S.agVisto=true;avisos()}
+  if(!x)return;
+  if(k==='editar')abrirAg(x.id);if(k==='notas')agNotas(x);
+  if(k==='hecho'){x.hecho=Date.now();mark(S.cfg);render();toast('Marcado como hecho')}
+  if(k==='reabrir'){delete x.hecho;mark(S.cfg);render()}});
 /* ---------- horario del docente ---------- */
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const cfgDef=()=>({id:'cfg',tipo:'cfg',ingreso:'08:00',horas:7,dur:45,rec:[{tras:3,min:15},{tras:0,min:10}],bloques:{}});
@@ -870,7 +944,7 @@ function vHorario(){const c=S.cfg,hoyD=new Date().getDay(),ca=claseAhora(),ids=O
   let filas='';for(let h=1;h<=c.horas;h++){filas+=fila(h);const r=c.rec.find(x=>x.tras===h&&x.min>0);if(r)filas+=`<tr><th class="mut" style="font-weight:400">${c.rec.indexOf(r)===0?'Recreo':'Descanso'}</th><td colspan="5" class="mut" style="text-align:center;font-size:13px;padding:4px">${fmtH(hBloque(h).fin)}–${fmtH(hBloque(h).fin+r.min)} · ${r.min} min</td></tr>`}
   return `<div class="viz"><h2>Mi horario</h2>${avisoResp()}
   ${ca?`<div class="card" style="padding:14px 16px;margin-bottom:14px;border-left:8px solid ${colorAula(ca.a.id)}"><span class="mut">${ca.ahora?'Ahora':'Siguiente clase hoy'}</span><div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between"><b style="font-size:20px">${esc(ca.a.nombre)} · ${esc(ca.a.area)} <span class="mut" style="font-weight:600;font-size:15px">${fmtH(ca.b.ini)}–${fmtH(ca.b.fin)}</span></b><button class="btn pri" data-act="hir" data-a="${ca.a.id}">Tomar asistencia</button></div></div>`:''}
-  ${vImpHor()}
+  ${vAgenda()}${vImpHor()}
   <div class="bar"><span class="legend" style="margin:0;flex:1">Toca una hora vacía para crear el aula que dictas en ese momento o asignar una que ya tienes. Cada hora pedagógica dura ${c.dur||45} minutos.</span><button class="btn" data-act="himp">Subir horario en Word</button>${Object.keys(c.bloques).length?'<button class="btn pri" data-act="hprint">Imprimir horario</button>':''}</div>
   <div class="scroll card"><table class="hor"><thead><tr><th></th>${DIAS.map((d,i)=>`<th class="c" style="${i+1===hoyD?'color:var(--br)':''}">${d}${i+1===hoyD?' · hoy':''}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>
   ${Object.keys(tot).length?`<p class="legend" style="margin-top:10px">${[...new Set(Object.keys(tot).map(id=>S.aulas[id].area))].map(ar=>`<span><i style="--c:${areaColor(ar)}"></i>${esc(ar)}</span>`).join('')}<span>· Cada área tiene su color; el tono se intensifica de 1.° a 5.° y el número indica el grado.</span></p>
@@ -1176,7 +1250,7 @@ function vRespaldo(){const u=S.cfg.ultResp,n=Object.values(S.aulas).reduce((t,a)
   return `<h3 class="evh" id="resp">Respaldo de tus datos</h3><div class="card form" style="max-width:none">
   <p style="margin:0">${u?`Último respaldo: <b>${esc(parse(u).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'}))}</b>${dias>0?` (hace ${dias} ${dias===1?'día':'días'})`:' (hoy)'}.`:'<b>Aún no has hecho ningún respaldo.</b>'} Tienes ${Object.keys(S.aulas).length} ${Object.keys(S.aulas).length===1?'aula':'aulas'} y ${n} ${n===1?'estudiante':'estudiantes'} registrados.</p>
   <div class="bar" style="margin:0"><button class="btn pri" data-act="resp">Respaldar datos</button><label class="btn" style="cursor:pointer;display:inline-flex;align-items:center;font-size:16px;font-weight:700">Restaurar datos<input type="file" id="resti" accept=".json,application/json" style="display:none"></label></div>
-  <p class="mut" style="margin:0;font-size:13px">«Respaldar datos» descarga un archivo con todo: aulas, estudiantes, notas, asistencia, conducta, observaciones, datos de familia, horario, calendario y datos del informe (I.E., docente y UGEL). Guárdalo fuera del equipo (USB o correo) y hazlo al menos cada semana o al cerrar cada bimestre. «Restaurar datos» reemplaza lo que hay ahora por el contenido del archivo; antes de hacerlo, el aplicativo descarga automáticamente un respaldo de lo actual. El archivo contiene datos personales y reservados de tus estudiantes: no lo compartas.</p></div>`}
+  <p class="mut" style="margin:0;font-size:13px">«Respaldar datos» descarga un archivo con todo: aulas, estudiantes, notas, asistencia, conducta, observaciones, datos de familia, horario, agenda, calendario y datos del informe (I.E., docente y UGEL). Guárdalo fuera del equipo (USB o correo) y hazlo al menos cada semana o al cerrar cada bimestre. «Restaurar datos» reemplaza lo que hay ahora por el contenido del archivo; antes de hacerlo, el aplicativo descarga automáticamente un respaldo de lo actual. El archivo contiene datos personales y reservados de tus estudiantes: no lo compartas.</p></div>`}
 function avisoResp(){const n=Object.values(S.aulas).reduce((t,a)=>t+a.estudiantes.length,0);if(!n)return'';const u=S.cfg.ultResp,dias=u?Math.floor((parse(hoy())-parse(u))/864e5):null;
   if(u&&dias<14)return'';return `<div class="card" style="padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--T);background:var(--Tb)"><b>${u?`Tu último respaldo fue hace ${dias} días.`:'Aún no has respaldado tus datos.'}</b> Un respaldo te protege si se pierde la conexión, el equipo o la cuenta. <button class="evb" data-act="resp">Respaldar ahora</button></div>`}
 async function restaurar(file){let d;try{d=JSON.parse(await file.text())}catch(e){toast('Ese archivo no es un respaldo válido.');return}
