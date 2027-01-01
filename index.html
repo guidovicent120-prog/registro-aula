@@ -90,6 +90,7 @@ main.wrap{padding-block:20px 70px}
 .ddl{margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px}.ddl dt{font-size:13px;color:var(--mut)}.ddl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .datt a,.ddl a{color:inherit}.datt .btn{white-space:nowrap}.datt td{vertical-align:top;font-size:14.5px;overflow-wrap:break-word}.datt .dn .evb{font-size:15.5px;font-weight:700;text-align:left}
 @media(max-width:760px){.bar.dfs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.dfs .btn{flex:none}.datt,.datt tbody,.datt tr,.datt td{display:block;width:auto}.datt thead{display:none}.datt tr{padding:12px 14px;border-top:1px solid var(--ln)}.datt td{border:0;padding:3px 0}.datt td[data-l]{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px}.datt td[data-l]::before{content:attr(data-l);color:var(--mut);font-size:13px}}
+.top>.pill{flex:none}
 .tapa{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;padding:16px;z-index:100}.tapa.on{display:grid}.tapa .card{width:min(420px,100%);padding:24px}.tapa label{display:block;font-weight:600;margin-bottom:6px}
 .pini{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:250px;max-width:100%}#pinf .pini{width:100%}#pinm{min-height:24px;margin:8px 0;color:var(--xF);font-weight:600}
 @media(max-width:640px){header .wrap{gap:8px;padding-block:10px}header p{display:none}header h1{font-size:22px}header .wrap>div:first-child{flex:1 1 auto}.hr{display:contents}#st{order:1}#blq{order:2}#aula{order:3;flex:1 1 45%;max-width:none}.qb{order:4;flex:1 1 40%;width:auto}#qr{left:auto;right:0}
@@ -177,7 +178,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 <div class="wrap" id="avisos"></div>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando tus aulas…</h2><p class="mut">Un momento, estoy recuperando lo que guardaste.</p></div></main>
 
-<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2026.12.30-2</span></footer>
+<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2027.01.02</span></footer>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgm" style="margin-top:0"></p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn" id="dlgno">Cancelar</button><button class="btn pri" id="dlgok">Sí, continuar</button></div></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Evolución del estudiante"><div class="card viz" id="evbox"></div></div>
 <div id="toast" role="status"></div>
@@ -242,7 +243,7 @@ function lsLoad(){let r=null;try{r=localStorage.getItem(LS);const o=JSON.parse(r
   if(r)S.dan['lectura-'+Date.now()]=r;return{}}
 const donde=()=>store&&store.nube?'en tu cuenta':'en este equipo';
 /* ---------- avisos de guardado y datos dañados ---------- */
-function avisos(){const n=Object.keys(S.dan).length;const html=agBanner()+(lsErr?`<div class="card av" role="alert"><b>Los últimos cambios NO se guardaron en este equipo.</b> El almacenamiento está lleno o bloqueado. No cierres esta página: descarga un respaldo ahora y libera espacio. <button class="btn" data-av="resp">Descargar respaldo</button> <button class="btn" data-av="reint">Reintentar</button></div>`:'')
+function avisos(){const n=Object.keys(S.dan).length;const html=libreAviso()+agBanner()+(lsErr?`<div class="card av" role="alert"><b>Los últimos cambios NO se guardaron en este equipo.</b> El almacenamiento está lleno o bloqueado. No cierres esta página: descarga un respaldo ahora y libera espacio. <button class="btn" data-av="resp">Descargar respaldo</button> <button class="btn" data-av="reint">Reintentar</button></div>`:'')
   +(n?`<div class="card av" role="alert"><b>${n===1?'Un registro guardado está dañado':n+' registros guardados están dañados'} y no se pudo abrir.</b> No se borró: quedó apartado. Descarga la copia antes de descartarlo; un respaldo anterior puede servir para recuperarlo. <button class="btn" data-av="dan">Descargar copia</button> <button class="btn dan" data-av="descarta">Descartar</button></div>`:'');if(avisos.u!==html){avisos.u=html;$('#avisos').innerHTML=html}}
 /* ---------- una sola pestaña activa ---------- */
 const TAB=nid(),TK=LS+'-activa';let bloq=false;
@@ -312,7 +313,7 @@ function stats(a,s,per=a.perAct,uni=''){
   const ns=evs.map(nota).filter(v=>typeof v==='number');
   let vari=null;if(ns.length>=2){const l=ns[ns.length-1];vari=r1(l-(ns.reduce((x,y)=>x+y,0)-l)/(ns.length-1))}
   const c={P:0,T:0,F:0,J:0},hist=[];
-  const pr=calPer(per);for(const f of Object.keys(a.asis).sort()){if(pr&&(f<pr.ini||f>pr.fin))continue;const v=a.asis[f][s.id];if(v){c[v]++;hist.push(v)}}
+  const pr=calPer(per),lb=libre();for(const f of Object.keys(a.asis).sort()){if(pr&&(lb?perLib(f)!==per:(f<pr.ini||f>pr.fin)))continue;const v=a.asis[f][s.id];if(v){c[v]++;hist.push(v)}}
   const reg=c.P+c.T+c.F+c.J,pct=reg?(c.P+c.T)/reg:null,mr=[],ma=[],mc=[];
   const bajas=comp.filter(x=>x.p!=null&&x.p<u.nota),lim=comp.filter(x=>x.p!=null&&x.p>=u.nota&&x.p<u.limite);
   bajas.forEach(x=>mr.push('Desaprobado en '+x.c.corto));lim.forEach(x=>mr.push('En el límite en '+x.c.corto));
@@ -348,18 +349,21 @@ const numTxt=n=>n==null?'—':Number.isInteger(n)?String(n):n.toFixed(1);
 /* ---------- aulas ---------- */
 function nuevaAula(nombre,area){const a=migrate({id:nid(),nombre,area,estudiantes:[],evals:[],notas:{},asis:{},mod:Date.now()});S.aulas[a.id]=a;S.cur=a.id;S.nueva=false;return a}
 const nk=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
-const sinOrden=v=>String(v??'').replace(/\s+/g,' ').trim().replace(/^\d{1,3}[.)\-°º]*\s+(?=\D|\d{8}\b)/,'');
+const sinOrden=v=>String(v??'').normalize('NFC').replace(/[’´`‘]/g,"'").replace(/\s*\([^)]*\)\s*$/,'').replace(/[*_]+/g,' ').replace(/\s+,/g,',').replace(/([^\d\s|])\s*;\s*(?=\p{L})/gu,'$1, ').replace(/\s+/g,' ').trim().replace(/^\d{1,3}[.)\-°º]*\s+(?=\D|\d{8}\b)/,'');
 function parteLinea(v){v=String(v??'').replace(/\s+/g,' ').trim();let d='',m=v.match(/^(.*?)[\s|;,\t-]*(?:DNI:?\s*)?(\d{8})$/i);
   if(m&&m[1].trim()){v=m[1];d=m[2]}else if((m=v.match(/^(\d{8})[\s|;,\t-]+(.+)$/))){d=m[1];v=m[2]}
   return{n:v.replace(/[\s|;,\-]+$/,'').replace(/\s*\bDNI:?$/i,'').trim(),d}}
+const ordN=s=>s.nombre.replace(/[.,;]/g,' ').replace(/\s+/g,' ').trim(),porNom=(x,y)=>ordN(x).localeCompare(ordN(y),'es');
 function addEst(a,txt){const ya=new Map(a.estudiantes.map(s=>[nk(s.nombre),s]));let n=0,u=0;
   for(const x of txt.split(/\n+/)){const p=parteLinea(sinOrden(x));if(!p.n)continue;const k=nk(p.n),ex=ya.get(k);
     const nac=impNac.get(k);if(ex){if(p.d&&ex.dni!==p.d){ex.dni=p.d;u++}if(nac&&!ex.tray?.nac){ex.tray={...(ex.tray||{}),nac};u++}continue}
     const st={id:nid(),nombre:p.n};if(p.d)st.dni=p.d;if(nac)st.tray={nac};a.estudiantes.push(st);ya.set(k,st);n++}
-  addEst.upd=u;return n}
+  if(n)a.estudiantes.sort(porNom);addEst.upd=u;return n}
 /* ---------- importar nómina ---------- */
-const BAN=/apellido|nombre|estudiante|alumno|grado|seccion|docente|institucion|director|ugel|nivel|turno|codigo|dni|fecha|sexo/;
-const isName=s=>/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'.,\- ]{5,80}$/.test(s)&&s.split(/[\s,]+/).filter(Boolean).length>=2&&!BAN.test(nk(s));
+const BAN=/\b(apellidos?|nombres?|estudiantes?|alumnos?|alumnas?|grado|seccion|docentes?|institucion|director|directora|ugel|nivel|turno|codigo|dni|fecha|sexo|total|promedio|area|bimestre|trimestre|i e|nomina|lista|registro)\b/;
+const isName=s=>/^[\p{L}'.,\- ]{5,80}$/u.test(s)&&s.split(/[\s,]+/).filter(Boolean).length>=2&&!frase8(s)&&!BAN.test(nk(s));
+/* una oración (como el texto de una competencia) no es un nombre */
+const frase8=s=>{const w=s.split(/[\s,]+/).filter(Boolean);return w.length>9||(/^\p{Lu}/u.test(s)&&w.slice(1).filter(x=>/^\p{Ll}/u.test(x)&&!PART.has(x)).length>=2)};
 function limpia(l){const out=[],ya=new Set();for(const x of l){let p;
     if(x&&typeof x==='object'){p={n:sinOrden(x.n),d:String(x.d||'').replace(/\D/g,''),nac:x.nac||''};if(p.d.length!==8)p.d='';if(!p.d){const q=parteLinea(p.n);if(q.d)p={...q,nac:p.nac}}}
     else p=parteLinea(sinOrden(x));
@@ -368,23 +372,28 @@ function colDni(rows){const w=Math.max(0,...rows.map(r=>r.length));let bc=-1,bn=
 function fechaNac(v){v=String(v||'').trim();let m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return`${m[3]}-${pad(m[2])}-${pad(m[1])}`;m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:''}
 const impNac=new Map();
 function rowsToNames(rows){
-  rows=rows.map(r=>(r||[]).map(c=>String(c??'').replace(/\s+/g,' ').trim()));
-  let h=-1,best=0;
-  rows.slice(0,40).forEach((r,i)=>{const sc=r.filter(c=>c.length<45&&/apellido|nombre|estudiante|alumno/.test(nk(c))&&!/institucion|docente|director|i e|ugel/.test(nk(c))).length+(r.some(c=>/paterno|materno/.test(nk(c)))?2:0);if(sc>best){best=sc;h=i}});
-  const dv=(r,dc)=>dc>=0?(r[dc]||'').replace(/\D/g,''):'';
-  if(h>=0){const H=rows[h].map(nk),f=t=>H.findIndex(t);
-    const pat=f(c=>c.includes('paterno')),mat=f(c=>c.includes('materno')),full=f(c=>(c.includes('apellido')&&c.includes('nombre'))||c.includes('estudiante')||c.includes('alumno'));
-    const nom=f(c=>c.includes('nombre')&&!c.includes('apellido')),ape=f(c=>c.includes('apellido')&&!c.includes('nombre'));
-    const body=rows.slice(h+1),nc=f(c=>c.includes('nacim'));let dc=f(c=>/\bdni\b|documento|doc ident/.test(c));if(dc<0)dc=colDni(body);let fn=null;
-    if(pat>=0&&nom>=0)fn=r=>[[r[pat],mat>=0?r[mat]:''].filter(Boolean).join(' '),r[nom]].filter(Boolean).join(', ');
-    else if(full>=0)fn=r=>r[full];
-    else if(ape>=0&&nom>=0)fn=r=>[r[ape],r[nom]].filter(Boolean).join(', ');
-    if(fn){const o=limpia(body.map(r=>({n:fn(r),d:dv(r,dc),nac:nc>=0?fechaNac(r[nc]):''})));if(o.length)return o}}
-  const w=Math.max(0,...rows.map(r=>r.length));let bc=0,bn=-1;
+  rows=rows.map(r=>(r||[]).map(c=>String(c??'').normalize('NFC').replace(/\s+/g,' ').trim()));
+  const dv=(r,dc)=>dc>=0?(r[dc]||'').replace(/\D/g,''):'',une=(...x)=>x.filter(Boolean).join(' '),con=(a,n)=>[a,n].filter(Boolean).join(', ');
+  /* se prueba cada fila que parezca encabezado, porque arriba suele haber títulos, y gana la que da más nombres */
+  let best=[],pb=-1,ni=0;const prueba=(o,v,f)=>{const n=f&&o.length>1?1:0;if(n>ni||(n===ni&&(o.length>best.length||(o.length===best.length&&v>pb)))){best=o;pb=v;ni=n}};
+  rows.slice(0,60).forEach((r,h)=>{const H=r.map(nk),f=t=>H.findIndex(c=>c.length<60&&t(c));if(!H.some(c=>/apellido|paterno|nombre|estudiante|alumn/.test(c)))return;
+    let pat=f(c=>/paterno|(primer|1er|1)\b.*apellido|apellido 1/.test(c)),mat=f(c=>/materno|(segundo|2do|2)\b.*apellido|apellido 2/.test(c));
+    const full=f(c=>(c.includes('apellido')&&c.includes('nombre'))||/estudiante|alumn|nombre completo/.test(c)),nom=f(c=>c.includes('nombre')&&!c.includes('apellido')&&!c.includes('completo')),ape=f(c=>c.includes('apellido')&&!c.includes('nombre'));
+    const todo=rows.slice(h+1),nc=f(c=>c.includes('nacim')),firme=H.some(c=>c.length<45&&/^((primer |1er |ap )?apellidos?|(nombres?|estudiantes?|alumn[oa]s?)\b|paterno)/.test(c));
+    /* la lista termina cuando hay seis filas seguidas sin nombre: lo que sigue son firmas o leyendas */
+    const cl=[pat,ape,full,nom].find(x=>x>=0);let fin=todo.length,ini=false,va=0;for(let i=0;i<todo.length;i++){if(/\p{L}{2}/u.test(todo[i][cl]||'')){ini=true;va=0}else if(ini&&++va===6){fin=i;break}}const body=todo.slice(0,fin);
+    let dc=f(c=>/\bdni\b|documento|doc ident/.test(c));if(dc<0)dc=colDni(body);
+    const toma=(fn,v)=>prueba(limpia(body.map(r=>({n:fn(r),d:dv(r,dc),nac:nc>=0?fechaNac(r[nc]):''}))),v,firme);
+    if(pat>=0&&nom>=0)toma(r=>con(une(r[pat],mat>=0?r[mat]:''),r[nom]),4);
+    if(ape>=0&&nom>=0&&pat<0)toma(r=>con(r[ape],r[nom]),3);
+    if(full>=0)toma(r=>r[full],2);else if(nom>=0&&ape<0&&pat<0)toma(r=>r[nom],1)});
+  /* sin encabezado: la columna con más nombres o, si vienen separados, dos o tres columnas seguidas de palabras */
+  const w=Math.max(0,...rows.map(r=>r.length)),dc=colDni(rows),pal=c=>/^[\p{L}'.\- ]{2,40}$/u.test(c||'')&&!BAN.test(nk(c));let bc=0,bn=-1;
   for(let c=0;c<w;c++){const n=rows.filter(r=>isName(r[c]||'')).length;if(n>bn){bn=n;bc=c}}
-  const dc=colDni(rows);
-  return limpia(rows.map(r=>({n:r[bc],d:dv(r,dc)})));
-}
+  if(w)prueba(limpia(rows.map(r=>({n:r[bc],d:dv(r,dc)}))),0);
+  if(!ni&&!rows.some(r=>r.some(c=>/,/.test(c)&&isName(c)))){const txt=c=>{const v=rows.map(r=>r[c]).filter(pal);return v.length>=Math.max(2,rows.length*.5)&&new Set(v.map(nk)).size>=Math.min(3,v.length)&&v.reduce((t,x)=>t+x.length,0)/v.length>=3.5},corta=c=>{const v=rows.map(r=>r[c]).filter(pal);return v.filter(x=>x.split(' ').length>1).length<v.length*.5};
+    for(let c=0;c<w-1&&pb<1;c++){if(!txt(c)||!txt(c+1))continue;const tres=corta(c)&&corta(c+1)&&c+2<w&&txt(c+2);if(corta(c)&&!tres)continue;const o=limpia(rows.filter(r=>pal(r[c])&&pal(r[c+1])).map(r=>({n:tres?con(une(r[c],r[c+1]),r[c+2]):con(r[c],r[c+1]),d:dv(r,dc)})));if(o.length&&o.length>=best.length*.8){best=o;pb=1}}}
+  best.firme=ni;return best}
 const libs={};
 function lib(url,g){if(window[g])return Promise.resolve();return libs[g]??=new Promise((ok,ko)=>{const carga=n=>{const s=document.createElement('script');s.src=url+(n?(url.includes('?')?'&':'?')+'r='+Date.now():'');const falla=()=>{s.remove();if(n<2)setTimeout(()=>carga(n+1),1200*(n+1));else{delete libs[g];ko()}};s.onload=()=>window[g]?ok():falla();s.onerror=falla;document.head.appendChild(s)};carga(0)})}
 async function leerNomina(file){
@@ -397,9 +406,9 @@ async function leerNomina(file){
     for(const t of d.querySelectorAll('table')){const o=rowsToNames([...t.rows].map(tr=>[...tr.cells].map(c=>c.textContent)));if(o.length>mejor.length)mejor=o}
     if(mejor.length)return mejor;
     return limpia([...d.querySelectorAll('p,li')].map(p=>p.textContent))}
-  await lib('lib/xlsx.full.min.js','XLSX');
-  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});let mejor=[];
-  for(const n of wb.SheetNames){const o=rowsToNames(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));if(o.length>mejor.length)mejor=o}
+  await lib('lib/xlsx.full.min.js','XLSX');const buf=await file.arrayBuffer();let wb,mejor=[];
+  if(ext==='csv'){let tx;try{tx=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){tx=new TextDecoder('windows-1252').decode(buf)}wb=XLSX.read(tx.replace(/^\uFEFF/,''),{type:'string'})}else wb=XLSX.read(buf,{type:'array'});
+  for(const n of wb.SheetNames){const o=rowsToNames(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));/* en un libro de varias hojas manda la que tiene encabezado de nombres */if((o.firme||0)>(mejor.firme||0)||((o.firme||0)===(mejor.firme||0)&&o.length>mejor.length)){mejor=o;mejor.hoja=wb.SheetNames.length>1?n.trim():''}}
   return mejor;
 }
 const PART=new Set(['de','del','la','las','los','y','e','da','van']);
@@ -458,10 +467,10 @@ function vAsis(){
   if(!a.estudiantes.length)return sinEst();
   const ct=claseTxt(a,f),pd=pendientes(a),ds=diasClase(a);
   const vac=enVac(f),fuera=calOK()&&perDe(f)<0;
-  return `<h2 style="text-transform:none;margin-bottom:4px">${esc(fl.charAt(0).toUpperCase()+fl.slice(1))}</h2>${vac||fuera?`<p style="margin:0 0 6px;font-weight:700;color:var(--xT)">${vac?esc(vac.nombre||'Vacaciones')+': la asistencia de este día no se cuenta como clase':'Fuera del año escolar según tu calendario: la asistencia de este día no se cuenta en ningún periodo'}</p>`:''}
+  return `<h2 style="text-transform:none;margin-bottom:4px">${esc(fl.charAt(0).toUpperCase()+fl.slice(1))}</h2>${libre()?(calOK()&&!lectivo(f)?`<p style="margin:0 0 6px;font-weight:700;color:var(--xT)">Fecha de prueba: cuenta en ${esc(a.periodos[perLib(f)]||'el periodo activo')}</p>`:''):vac||fuera?`<p style="margin:0 0 6px;font-weight:700;color:var(--xT)">${vac?esc(vac.nombre||'Vacaciones')+': la asistencia de este día no se cuenta como clase':'Fuera del año escolar según tu calendario: la asistencia de este día no se cuenta en ningún periodo'}. <button class="evb" data-n4="libre|1">Liberar el calendario para probar</button></p>`:''}
   <p class="mut" style="margin:0 0 12px">${ct?esc(ct):ds.size?'Este día no tiene clase en tu horario.':'Esta aula aún no tiene horas en <button class="evb" data-act="goh">tu horario</button>.'}${horasSusp(a,f).size?` · <b style="color:var(--xT)">${diaSusp(a,f)?'Sin clases':'Horas perdidas: '+horasSusp(a,f).size}: ${esc(motivoDia(a,f))}</b>${a.sinClase[f]?' <button class="evb" data-act="sincl">Deshacer</button>':' <button class="evb" data-act="goh">Ver en Mi horario</button>'}`:(ct&&!a.asis[f]?' · <button class="evb" data-act="sinc1">No hubo clase este día</button>':'')}</p>
   ${pd.length?`<div class="card" style="padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--T);background:var(--Tb)"><b>Falta registrar la asistencia de ${pd.length} ${pd.length===1?'clase':'clases'}</b><div class="bar" style="margin:8px 0 0">${pd.slice(-8).reverse().map(x=>`<button class="btn" data-act="gof" data-f="${x}" style="min-height:36px;padding:4px 10px;font-size:14px">${esc(parse(x).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}))}</button>`).join('')}${pd.length>8?`<span class="mut" style="font-size:13px">y ${pd.length-8} más</span>`:''}</div></div>`:''}
-  ${agAsis(a,f)}<div class="bar"><button class="btn" data-act="d-" aria-label="Clase anterior">‹</button><input type="date" id="fecha" max="${hoy()}" value="${f}" aria-label="Fecha"><button class="btn" data-act="d+" aria-label="Clase siguiente">›</button>${f!==hoy()?'<button class="btn" data-act="hoy">Hoy</button>':''}<button class="btn" data-ag="nuevo" data-a="${a.id}">Agendar</button>
+  ${agAsis(a,f)}<div class="bar"><button class="btn" data-act="d-" aria-label="Clase anterior">‹</button><input type="date" id="fecha"${libre()?'':` max="${hoy()}"`} value="${f}" aria-label="Fecha"><button class="btn" data-act="d+" aria-label="Clase siguiente">›</button>${libre()?'':'<button class="btn" data-n4="libre|1">Calendario libre</button>'}${f!==hoy()?'<button class="btn" data-act="hoy">Hoy</button>':''}<button class="btn" data-ag="nuevo" data-a="${a.id}">Agendar</button>
   <span style="flex:1"></span><button class="btn pri" data-act="all">Todos presentes</button>${sin<a.estudiantes.length?'<button class="btn dan" data-act="clr">Borrar día</button>':''}</div>
   <div class="cnt asi">${['P','T','F','J'].map(k=>`<div style="--c:var(--${k})"><b>${c[k]}</b><span>${LBL[k]}</span></div>`).join('')}<div style="--c:var(--ln)"><b>${sin}</b><span>Sin marcar</span></div></div>
   <p class="legend">${['P','T','F','J'].map(k=>`<span><i style="--c:var(--${k})"></i>${k} = ${LBL[k]}</span>`).join('')}<span>· Toca de nuevo para desmarcar · ${nd} ${nd===1?'clase registrada':'clases registradas'}</span></p>
@@ -492,9 +501,9 @@ function vNotas(){
   :`<div class="card empty"><p class="mut" style="margin:0">Aún no hay evaluaciones en ${un?esc(un):esc(a.periodos[per])}. Escribe su nombre, elige la competencia y agrégala.</p></div>`}`;
 }
 function dimBox(lv,tit,val,msgs){const e=EST[NV[lv]];return `<div class="dim" style="--c:${e.c};--b:${e.b}"><span>${tit}</span><b>${val}</b><small>${msgs.length?msgs.map(esc).join(' · '):'Sin alertas'}</small></div>`}
-function fueraCal(a,s){if(!calOK())return{d:[],n:0};const d=Object.keys(a.asis).filter(f=>perDe(f)<0&&(s?a.asis[f][s.id]:Object.keys(a.asis[f]).length)).sort();return{d,n:d.length}}
+function fueraCal(a,s){if(!calOK()||libre())return{d:[],n:0};const d=Object.keys(a.asis).filter(f=>perDe(f)<0&&(s?a.asis[f][s.id]:Object.keys(a.asis[f]).length)).sort();return{d,n:d.length}}
 function avisoFuera(a){const x=fueraCal(a);if(!x.n)return'';const fd=f=>parse(f).toLocaleDateString('es-PE',{day:'numeric',month:'short',year:'numeric'});
-  return `<div class="card" style="padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--T);background:var(--Tb)"><b>${x.n} ${x.n===1?'día de asistencia está registrado':'días de asistencia están registrados'} fuera del calendario escolar</b> (${x.n===1?fd(x.d[0]):'del '+fd(x.d[0])+' al '+fd(x.d[x.n-1])}). Esas marcas no se cuentan en ningún periodo ni en el seguimiento. Si fueron de prueba, bórralas con «Borrar día» en Asistencia; si las fechas del calendario están mal, corrígelas en <button class="evb" data-act="goh">Mi horario</button>.<div class="bar" style="margin:8px 0 0">${x.d.slice(0,8).map(f=>`<button class="btn" data-act="gof" data-f="${f}" style="min-height:36px;padding:4px 10px;font-size:14px">${esc(fd(f))}</button>`).join('')}</div></div>`}
+  return `<div class="card" style="padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--T);background:var(--Tb)"><b>${x.n} ${x.n===1?'día de asistencia está registrado':'días de asistencia están registrados'} fuera del calendario escolar</b> (${x.n===1?fd(x.d[0]):'del '+fd(x.d[0])+' al '+fd(x.d[x.n-1])}). Esas marcas no se cuentan en ningún periodo ni en el seguimiento. Si estás ensayando, <button class="evb" data-n4="libre|1">libera el calendario</button> para que cuenten. Si fueron de prueba, bórralas con «Borrar día» en Asistencia; si las fechas del calendario están mal, corrígelas en <button class="evb" data-act="goh">Mi horario</button>.<div class="bar" style="margin:8px 0 0">${x.d.slice(0,8).map(f=>`<button class="btn" data-act="gof" data-f="${f}" style="min-height:36px;padding:4px 10px;font-size:14px">${esc(fd(f))}</button>`).join('')}</div></div>`}
 function vSeg(){
   const a=cur(),u=a.umbral;if(!a.estudiantes.length)return sinEst();
   const L=a.estudiantes.map(s=>({s,st:stats(a,s)})),ord={riesgo:0,obs:1,ok:2};
@@ -621,7 +630,7 @@ function ask(msg,fn){foco=document.activeElement;$('#dlgm').textContent=msg;onOk
 $('#dlgno').onclick=cierraDlg;
 $('#dlgok').onclick=()=>{$('#dlg').classList.remove('on');const f=onOk;onOk=null;f&&f()};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),Math.max(2200,t.length*60))}
-function shift(n){const d=parse(S.fecha),ds=cur()?diasClase(cur()):new Set();let i=0;do{d.setDate(d.getDate()+n);i++}while(i<60&&((ds.size?!ds.has(d.getDay()):d.getDay()%6===0)||(calOK()&&!lectivo(ymd(d)))));S.fecha=ymd(d);render()}
+function shift(n){const d=parse(S.fecha),ds=cur()?diasClase(cur()):new Set();let i=0;do{d.setDate(d.getDate()+n);i++}while(!libre()&&i<60&&((ds.size?!ds.has(d.getDay()):d.getDay()%6===0)||(calOK()&&!lectivo(ymd(d)))));S.fecha=ymd(d);render()}
 
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||b.disabled)return;S.tab=b.dataset.tab;if(S.nueva&&(cur()||S.tab==='hor'))S.nueva=false;render()});
 $('#aula').addEventListener('change',e=>{const v=e.target.value;if(v==='__new'){S.nueva=true}else{S.cur=v;S.nueva=false}render()});
@@ -667,7 +676,8 @@ $('#main').addEventListener('click',e=>{
   if(act==='imp'){impT=b.dataset.t;$('#fimp').value='';$('#fimp').click();return}
   if(act==='tc'){const ta=$('#'+b.dataset.t);ta.value=ta.value.split('\n').map(propio).join('\n');return}
   if(!a)return;
-  if((act==='m'||act==='all')&&S.fecha>hoy()){toast('Esa fecha aún no llega: no se puede registrar su asistencia');return}
+  if((act==='m'||act==='all')&&S.fecha>hoy()&&!libre()){toast('Esa fecha aún no llega. Para ensayar, activa «Calendario libre».');return}
+  if(act==='m'||act==='all')simMarca(a,S.fecha);
   if(act==='m'){const d=a.asis[S.fecha]??={},s=b.dataset.s,k=b.dataset.k;if(d[s]===k)delete d[s];else d[s]=k;if(!Object.keys(d).length)delete a.asis[S.fecha];mark(a);render();return}
   if(act==='all'){const d=a.asis[S.fecha]??={};let n=0;a.estudiantes.forEach(s=>{if(!d[s.id]){d[s.id]='P';n++}});if(!Object.keys(d).length)delete a.asis[S.fecha];mark(a);render();toast(n?`${n} marcados como presentes`:'Todos ya estaban marcados');return}
   if(act==='clr'){ask('Se borrará la asistencia registrada en esta fecha. ¿Continuar?',()=>{delete a.asis[S.fecha];mark(a);render()});return}
@@ -714,7 +724,7 @@ $('#main').addEventListener('click',e=>{
     if(ne.length)ask(`Se quitará “${c.corto}” con sus ${ne.length} evaluaciones y todas sus notas. ¿Continuar?`,go);else go();return}
   if(act==='delev'){const ev=a.evals.find(x=>x.id===b.dataset.e);ask(`Se quitará “${ev.nombre}” con todas sus notas. ¿Continuar?`,()=>{a.evals=a.evals.filter(x=>x.id!==ev.id);for(const s in a.notas)delete a.notas[s][ev.id];delete a.rub[ev.id];mark(a);render()});return}
   if(act==='adds'){const tot=$('#ae').value.split('\n').filter(x=>x.trim()).length,n=addEst(a,$('#ae').value),up=addEst.upd;if(n||up){mark(a);render()}toast(`${n} ${n===1?'estudiante agregado':'estudiantes agregados'}${up?` · DNI completado en ${up}`:''}${tot>n+up?` · ${tot-n-up} ya estaban en la lista`:''}`);return}
-  if(act==='az'){a.estudiantes.sort((x,y)=>x.nombre.localeCompare(y.nombre,'es'));mark(a);render();return}
+  if(act==='az'){a.estudiantes.sort(porNom);mark(a);render();return}
   if(act==='dels'){const s=a.estudiantes.find(x=>x.id===b.dataset.s);ask(`Se quitará a ${s.nombre} con todos sus registros en esta aula: notas, asistencia, conducta, observaciones y datos de familia. ¿Continuar?`,()=>{a.estudiantes=a.estudiantes.filter(x=>x.id!==s.id);delete a.notas[s.id];delete a.cond[s.id];for(const e in a.rub)delete a.rub[e][s.id];for(const o of [a.rec,a.rep||{}])for(const k in o)if(k.startsWith(s.id+'|'))delete o[k];recAg(a);a.inc=a.inc.filter(x=>x.sid!==s.id);if(a.obs)a.obs=a.obs.filter(x=>a.estudiantes.some(y=>y.id===x.sid));for(const k in a.conc||{})if(k.startsWith(s.id+'|'))delete a.conc[k];for(const f in a.asis){delete a.asis[f][s.id];if(!Object.keys(a.asis[f]).length)delete a.asis[f]}mark(a);render()});return}
   if(act==='dela'){ask(`Se eliminará el aula ${a.nombre} con todos sus registros y sus pendientes de la agenda. Esta acción no se puede deshacer. ¿Continuar?`,async()=>{delete S.aulas[a.id];pend.delete(a.id);(S.cfg.borradas??=[]).push(a.id);S.cfg.borradas=S.cfg.borradas.slice(-200);S.cfg.agenda=ag().filter(x=>x.aula!==a.id);for(const k in S.cfg.bloques)if(S.cfg.bloques[k]===a.id)delete S.cfg.bloques[k];mark(S.cfg);lsSave();try{await store.del(a.id)}catch(e){}S.cur=Object.keys(S.aulas)[0]||null;S.nueva=!S.cur;S.tab='asis';render();toast('Aula eliminada')});return}
   if(act==='copy'){const cs=a.comps;const rows=[[a.nombre+' · '+a.area+' · '+a.periodos[a.perAct]],['N.°','Estudiante',...cs.flatMap(c=>[c.corto+' (nota)',c.corto+' (nivel)']),'Promedio','Nivel','Asistencia del año','Presente','Tardanza','Falta','Justificada','Conducta','Reconocimientos','Faltas leves','Faltas graves','Faltas muy graves','Estado','Motivos']];
@@ -797,10 +807,10 @@ $('#fsia').addEventListener('change',async e=>{const fs=[...e.target.files];if(!
   S.siaErr=mal;S.tab='sia';render();toast(`${ok} ${ok===1?'archivo listo':'archivos listos'}${mal.length?' · '+mal.length+' no reconocido'+(mal.length>1?'s':''):''}`)});
 $('#fimp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;toast('Leyendo '+f.name+'…');
   try{const ns=await leerNomina(f),ta=$('#'+impT);if(!ta)return;
-    if(!ns.length){toast('No encontré nombres en ese archivo. Revisa que tenga una columna de apellidos y nombres.');return}
+    if(!ns.length){toast('No encontré nombres en ese archivo. Copia la columna de nombres en Excel y pégala en el recuadro.');return}
     ns.forEach(x=>{if(x.nac)impNac.set(nk(x.n),x.nac)});const ya=new Set(ta.value.split('\n').map(l=>nk(parteLinea(l).n)).filter(Boolean)),nuevos=ns.filter(x=>!ya.has(nk(x.n)));
     ta.value=[ta.value.trim(),...nuevos.map(x=>x.d?x.n+' | '+x.d:x.n)].filter(Boolean).join('\n');ta.rows=Math.min(16,Math.max(6,ta.value.split('\n').length));ta.focus();
-    const cd=ns.filter(x=>x.d).length,cn=ns.filter(x=>x.nac).length;toast(`${ns.length} nombres encontrados${cd?`, ${cd} con DNI`:''}${cn?`, ${cn} con fecha de nacimiento`:''}. Revísalos y pulsa ${impT==='ne'?'Crear aula':'Agregar'}.`)}
+    const cd=ns.filter(x=>x.d).length,cn=ns.filter(x=>x.nac).length;toast(`${ns.length} nombres encontrados${ns.hoja?` en la hoja «${ns.hoja}»`:''}${cd?`, ${cd} con DNI`:''}${cn?`, ${cn} con fecha de nacimiento`:''}. Revísalos y pulsa ${impT==='ne'?'Crear aula':'Agregar'}.`)}
   catch(err){toast(err&&err.message==='doc'?'Ese Word es de formato antiguo (.doc). Guárdalo como .docx y vuelve a intentarlo.':'No pude leer el archivo. Prueba con .xlsx, .docx o .csv.')}});
 /* ---------- explicación para la familia ---------- */
 const DIMN=['Rendimiento','Asistencia','Conducta'];
@@ -1193,6 +1203,146 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-n4]');if(!
   if(k==='datx'){const r=$('#dres').checked;ask(r?'El archivo tendrá datos reservados de tus estudiantes, incluidos los de salud. Guárdalo en un lugar seguro. ¿Descargar?':'El archivo tendrá nombres, DNI y teléfonos. Guárdalo en un lugar seguro. ¿Descargar?',()=>datXls(r))}});
 $('#main').addEventListener('input',e=>{if(e.target.id==='dq'){S.dq=e.target.value;const B=dFil(true);$('#datl').innerHTML=vDatL();$('#dcu').textContent=dCu(dFil().length);document.querySelectorAll('.dfs button').forEach((b,i)=>b.querySelector('b').textContent=B.filter(DF[i][2]).length)}});
 $('#main').addEventListener('change',e=>{if(e.target.id==='da'){S.da=e.target.value;render()}});
+/* ---------- calendario libre: para ensayar con cualquier fecha ---------- */
+const libre=()=>!!S.cfg?.libre;
+function perLib(f){const p=perDe(f);if(p>=0||!libre())return p;let u=-1,pr=-1;(S.cfg.cal?.per||[]).forEach((x,i)=>{if(!x.ini||!x.fin)return;if(pr<0||x.ini<S.cfg.cal.per[pr].ini)pr=i;if(x.ini<=f&&(u<0||x.ini>S.cfg.cal.per[u].ini))u=i});return u>=0?u:pr}
+const simD=()=>(S.cfg.simd||[]).map(k=>k.split('|')).filter(([a,f])=>S.aulas[a]?.asis[f]);
+function simMarca(a,f){if(!libre()||a.asis[f]||(f<=hoy()&&lectivo(f)))return;const k=a.id+'|'+f;S.cfg.simd??=[];if(!S.cfg.simd.includes(k)){S.cfg.simd.push(k);mark(S.cfg)}}
+const libreAviso=()=>libre()?`<div class="card av" style="border-left-color:var(--T);background:var(--Tb)"><b>Calendario libre activado: modo de prueba.</b> Puedes registrar asistencia en cualquier fecha y toda cuenta en el seguimiento. Desactívalo antes de empezar las clases. <button class="btn" data-n4="libre|0">Desactivar</button></div>`:'';
+function libreOn(){ask('Podrás registrar asistencia en cualquier fecha, incluso futura. Las fechas fuera del calendario se contarán en el periodo más cercano. Úsalo solo para ensayar. ¿Activar?',()=>{S.cfg.libre=true;mark(S.cfg);render();toast('Calendario libre activado')})}
+function libreOff(){const D=simD(),fin=b=>{if(b){const T=new Set();D.forEach(([a,f])=>{delete S.aulas[a].asis[f];T.add(a)});T.forEach(i=>mark(S.aulas[i]));S.cfg.simd=[]}delete S.cfg.libre;mark(S.cfg);if(S.fecha>hoy())S.fecha=hoy();cerrarEvo();render();toast(b?'Asistencia de prueba borrada. El calendario vuelve a contar.':'El calendario vuelve a contar')};
+  if(!D.length){fin(false);return}evoSid='l';const n=D.length;
+  $('#evbox').innerHTML=`<div class="top"><h2 style="margin:0">Desactivar el calendario libre</h2><button class="btn" id="evx">Cerrar</button></div><p>Registraste asistencia de prueba en <b>${n} ${n===1?'fecha':'fechas'}</b>: ${D.slice().sort((x,y)=>x[1].localeCompare(y[1])).slice(0,12).map(([a,f])=>`${esc(S.aulas[a].nombre)}, ${parse(f).toLocaleDateString('es-PE',{day:'numeric',month:'short',year:'numeric'})}`).join('; ')}${n>12?` y ${n-12} más`:''}.</p><p class="mut" style="font-size:14px">Si las conservas, las fechas futuras que caen dentro del calendario se mezclarán con tus clases reales. Las notas y los demás registros no se tocan.</p><div class="bar"><button class="btn pri" id="lib1">Borrar las de prueba y desactivar</button><button class="btn" id="lib2">Conservarlas y desactivar</button></div>`;
+  $('#evo').classList.add('on');$('#evx').onclick=cerrarEvo;$('#lib1').onclick=()=>fin(true);$('#lib2').onclick=()=>fin(false);$('#evx').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n4^="libre|"]');if(b)b.dataset.n4==='libre|1'?libreOn():libreOff()});
+/* ---------- informe de asistencia y horas laboradas del docente ---------- */
+const HL_T={N:'Día no laborable',J:'Inasistencia o permiso justificado',I:'Inasistencia injustificada',A:'Laboré, pero no dicté esas clases'};
+const HL_D={'Aniversario de la institución':'N','Fiesta patronal':'N','Feriado':'N','Día del Maestro':'N','Día de la Madre':'A','Día del Padre':'A','Permiso por onomástico':'J','Permiso por salud':'J','Permiso personal':'J','Inasistencia injustificada':'I','Actividad cívica o deportiva':'A','Reunión o capacitación docente':'A','Simulacro':'A'};
+const hlCfg=()=>S.cfg.hl??={};
+const hlCla=e=>e.cla||HL_D[e.motivo]||'';
+const hlF=(f,o)=>parse(f).toLocaleDateString('es-PE',o||{day:'numeric',month:'long'});
+const hlN=n=>String(n).replace('.',','),hlP=(a,b)=>b?hlN(Math.round(a/b*1000)/10)+' %':'—',hlU=(n,s,p)=>`${hlN(n)} ${n===1?s:p}`;
+const hlCron=h=>{const m=h*(S.cfg.dur||45);return hlN(Math.round(m/6)/10)};
+const hlLista=L=>L.length<2?(L[0]||''):L.slice(0,-1).join(', ')+(/^h?i/i.test(L[L.length-1])?' e ':' y ')+L[L.length-1];
+const hlGest=v=>!!v&&/gesti[oó]n/i.test(v.nombre||'');
+const hlEv=e=>e.motivo+(e.detalle?` (${e.detalle})`:'');
+function hlRango(){const ps=S.cfg.cal.per.filter(p=>p.ini&&p.fin&&p.ini<=p.fin),t=hoy();if(!ps.length)return null;const y=ps.map(p=>p.ini).sort()[0].slice(0,4),g=(S.cfg.cal.vac||[]).filter(v=>hlGest(v)&&v.ini&&v.fin&&v.ini<=v.fin&&v.ini.startsWith(y)),q=[...ps,...g],ini=q.map(p=>p.ini).sort()[0],fin=q.map(p=>p.fin).sort().pop();
+  /* hasta hoy: el último día de trabajo ya transcurrido */
+  let u=null;if(t>=ini){u=t<fin?t:fin;for(const d=parse(u);u>ini&&!(wd(u)&&((perDe(u)>=0&&!enVac(u))||hlGest(enVac(u))));){d.setDate(d.getDate()-1);u=ymd(d)}}return{ini,fin,u,hasta:u||fin}}
+/* recorre cada día hábil y cruza calendario, horario y días sin clases */
+function hlCalc(desde,hasta){const B=Object.entries(S.cfg.bloques).map(([k,v])=>({d:+k.split('-')[0],h:+k.split('-')[1],v})).filter(b=>b.d<=5&&(S.aulas[b.v]||esAct(b.v))).sort((x,y)=>x.d-y.d||x.h-y.h),tutL=hlCfg().tut!==false;
+  const lec=b=>!!S.aulas[b.v]||(b.v==='act:tut'&&tutL),nomB=b=>S.aulas[b.v]?b.v:'act:tut';
+  const P=S.cfg.cal.tipo==='tri'?PER.tri:PER.bim,K={desde,hasta,B,per:P.map((n,i)=>({n,i,p:calPer(i),dias:0,sem:new Set(),h:0})),mes:new Map(),gr:new Map(),nolab:[],aus:[],desc:new Map(),sinC:[],porDef:[],dias:0,gest:0,prog:0,nolec:0,nolecP:0,perd:0,ausD:0,lecSem:0,nolSem:0,porDia:[0,0,0,0,0,0],col:0,reg:0,regT:0,ajustes:0};
+  B.forEach(b=>{if(lec(b)){K.lecSem++;K.porDia[b.d]++;const k=nomB(b);if(!K.gr.has(k))K.gr.set(k,{k,a:S.aulas[k],sem:0,dias:new Set(),per:P.map(()=>0),t:0});const g=K.gr.get(k);g.sem++;g.dias.add(b.d)}else K.nolSem++});
+  const hr=hoy();
+  for(const d=parse(desde);ymd(d)<=hasta;d.setDate(d.getDate()+1)){const f=ymd(d),w=wd(f);if(!w)continue;const v=enVac(f),pi=perDe(f),esL=pi>=0&&!v,esG=hlGest(v);if(!esL&&!esG)continue;
+    const E=evDia(f);E.forEach(e=>{if(!hlCla(e))K.porDef.push(e)});
+    const todo=e=>!e.horas?.length&&!e.aulas?.length,N=E.find(e=>hlCla(e)==='N'&&todo(e)),H=B.filter(b=>b.d===w),L=H.filter(lec);
+    if(N){K.nolab.push({f,w,e:N,h:esL?L.length:0,gest:!esL});if(esL)K.per[pi].sem.add(ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-w+1)));continue}
+    const au=E.filter(e=>'JI'.includes(hlCla(e)||'-')),completo=au.find(todo);
+    if(completo)K.ausD++;
+    if(esG){K.gest++;au.forEach(e=>K.aus.push({f,e,c:hlCla(e),todo:todo(e),h:0,gest:true}));continue}
+    K.dias++;const pr=K.per[pi];pr.dias++;pr.sem.add(ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-w+1)));pr.h+=L.length;K.prog+=L.length;
+    const mk=f.slice(0,7);if(!K.mes.has(mk))K.mes.set(mk,{m:mk,d:0,h:0,n:0});const m=K.mes.get(mk);m.d++;m.h+=L.length;m.n+=H.length-L.length;K.nolec+=H.length-L.length;K.col+=H.filter(b=>b.v==='act:col').length;
+    L.forEach(b=>{const g=K.gr.get(nomB(b));g.per[pi]++;g.t++});
+    /* cada hora se descuenta una sola vez: primero inasistencias, después actividades y por último lo marcado en Asistencia */
+    const usa=new Set(),toca=(e,b)=>(!e.horas?.length||e.horas.includes(b.h))&&(!e.aulas?.length||e.aulas.includes(b.v)),des=(t,c,n)=>{if(!n)return;if(!K.desc.has(t))K.desc.set(t,{t,c,per:P.map(()=>0),n:0});const x=K.desc.get(t);x.per[pi]+=n;x.n+=n;K.perd+=n};
+    [...au,...E.filter(e=>!au.includes(e))].forEach(e=>{const q=H.filter(b=>toca(e,b)&&!usa.has(b));q.forEach(b=>usa.add(b));const n=q.filter(lec).length;if(au.includes(e)){K.nolecP+=q.length-n;K.aus.push({f,e,c:hlCla(e),todo:todo(e),h:n})}des(e.motivo,hlCla(e)||'A',n)});
+    const q=L.filter(b=>S.aulas[b.v]?.sinClase?.[f]&&!usa.has(b));if(q.length){q.forEach(b=>usa.add(b));K.sinC.push({f,n:q.length});des('Clases marcadas «No hubo clase»','A',q.length)}
+    if(f<=hr)L.forEach(b=>{if(S.aulas[b.v]&&!usa.has(b)){K.regT++;if(S.aulas[b.v].asis[f]&&Object.keys(S.aulas[b.v].asis[f]).length)K.reg++}})}
+  K.per=K.per.filter(x=>x.p&&x.p.ini<=hasta&&x.p.fin>=desde);K.per.forEach(x=>{x.ini=x.p.ini>desde?x.p.ini:desde;x.fin=x.p.fin<hasta?x.p.fin:hasta;x.s=x.sem.size});
+  K.sem=K.per.reduce((t,x)=>t+x.s,0);K.grs=[...K.gr.values()].map(g=>({...g,area:g.a?g.a.area:'Tutoría',nom:g.a?g.a.nombre:'—'})).sort((x,y)=>x.area.localeCompare(y.area,'es')||x.nom.localeCompare(y.nom,'es'));
+  K.hNolab=K.nolab.reduce((t,x)=>t+x.h,0);K.teo=K.prog+K.hNolab;K.ef=K.prog-K.perd;K.hab=K.dias+K.gest;K.lab=K.hab-K.ausD;K.meses=[...K.mes.values()];K.descs=[...K.desc.values()];return K}
+const hlNorma=y=>y==='2027'?'Resolución Ministerial N.° 751-2026-MINEDU [VERIFICAR número y título de la norma técnica del año escolar 2027]':`[COMPLETAR: número y título de la norma técnica del año escolar ${y}]`;
+const hlAnt=y=>`La calendarización del año escolar ${y} de la institución distribuye los días lectivos, las semanas de gestión y los días no laborables. Este informe toma esas fechas y las cruza con mi horario de clases.`;
+function hlAreas(K){return[...new Set(K.grs.filter(g=>g.a).map(g=>g.area))]}
+function vHlBtn(){return `<div class="card" style="padding:14px 16px;margin-bottom:16px"><div class="top"><div><b style="font-size:17px">Informe de horas laboradas</b><br><span class="mut" style="font-size:14px">Tu asistencia y tus horas lectivas del periodo que te pidan, para la dirección o la UGEL. Sale de tu horario, tu calendario y los días sin clases.</span></div><button class="btn pri" data-n5="hl|abrir">Elaborar informe</button></div></div>`}
+function abrirHl(r){const X=hlCfg(),ok=calOK()&&hlRango(),hay=Object.values(S.cfg.bloques).some(v=>S.aulas[v]);evoSid='w';evoFin=null;const cab=`<div class="top"><div><h2 style="margin:0">Informe de horas laboradas</h2><span class="mut">Del docente, para la dirección o la UGEL</span></div><button class="btn" id="evx">Cerrar</button></div>`;
+  if(!ok||!hay){$('#evbox').innerHTML=cab+`<p>Para calcular tus horas falta ${[!hay&&'ubicar tus aulas en el horario',!ok&&'registrar las fechas de los bimestres en el calendario escolar'].filter(Boolean).join(' y ')}.</p><div class="bar"><button class="btn pri" data-n5="hl|hor">Ir a Mi horario</button></div>`;$('#evo').classList.add('on');$('#evx').onclick=cerrarEvo;return}
+  const R=ok,D=infD(),y=anioEsc();r??={d:R.ini,h:R.hasta};if(r.d>r.h)r={d:r.h,h:r.d};const K=hlCalc(r.d,r.h);S.hlR=r;
+  const P=S.cfg.cal.tipo==='tri'?PER.tri:PER.bim,ops=[['todo','Todo el año escolar',R.ini,R.fin],['hoy','Desde el inicio hasta hoy',R.ini,R.u],...P.map((n,i)=>[String(i),n,calPer(i)?.ini,calPer(i)?.fin])].filter(o=>o[2]&&o[3]&&o[2]<=o[3]&&(o[0]!=='hoy'||R.u<R.fin)),op=ops.find(o=>o[2]===r.d&&o[3]===r.h)?.[0]||'';
+  const evs=(S.cfg.eventos||[]).filter(e=>{if(e.trab)return false;const f=fEv(e);return f>=r.d&&f<=r.h&&wd(f)}).sort((a,b)=>fEv(a).localeCompare(fEv(b)));
+  const inp=(k,l,v,ph='',t='text')=>`<label>${l}<input type="${t}" data-hl="${k}" value="${esc(v??'')}" placeholder="${esc(ph)}"${t==='number'?' min="0"':''}></label>`,area=(k,l,v,n=3)=>`<label style="display:grid;gap:4px;font-weight:600;font-size:14px;margin-top:10px">${l}<textarea data-hl="${k}" rows="${n}">${esc(v)}</textarea></label>`;
+  const av=(t,c='T')=>`<div style="background:var(--${c}b);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px">${t}</div>`,cj=(n,l)=>`<div><b>${n}</b><span>${l}</span></div>`;
+  $('#evbox').innerHTML=cab+`<style>#evbox .hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#evbox .hlg label{display:grid;gap:4px;font-weight:600;font-size:14px;min-width:0;align-content:start}#evbox .hlg input,#evbox .hlg select{width:100%;min-width:0;box-sizing:border-box}</style><div class="hlg" style="margin-top:12px"><label>Periodo<select class="f" id="hlp">${op===''?'<option value="" selected>Fechas elegidas</option>':''}${ops.map(o=>`<option value="${o[0]}"${o[0]===op?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>
+  <label>Desde<input type="date" id="hld" value="${r.d}"></label><label>Hasta<input type="date" id="hlh" value="${r.h}"></label></div>
+  <div class="cnt" style="margin-top:12px">${cj(K.dias,'Días lectivos')}${cj(K.prog,'Horas lectivas programadas')}${cj(K.ef,'Horas lectivas efectivas')}${cj(`${K.lab} de ${K.hab}`,'Días laborados')}</div>
+  ${r.h>hoy()?av(`<b>Es una proyección.</b> El periodo incluye fechas que aún no llegan, hasta el ${hlF(r.h,{day:'numeric',month:'long',year:'numeric'})}. Para entregarlo, elige una fecha de término que ya pasó.`):''}
+  ${S.cfg.cal.prov?av('Tu calendario todavía tiene fechas provisionales. Corrígelas en «Mi horario» según la calendarización aprobada.'):''}
+  ${K.regT>K.reg?av(`De ${hlU(K.regT,'hora dictada','horas dictadas')} hasta hoy, <b>${K.regT-K.reg} no ${K.regT-K.reg===1?'tiene':'tienen'} asistencia registrada</b>. El informe las cuenta como dictadas: si alguna no se dictó, regístrala abajo como día sin clases.`):''}
+  ${K.gest?'':av('No hay semanas de gestión en este periodo. Si las tuviste, agrégalas en el calendario con la palabra «gestión» en el nombre, para que sumen a tus días laborados.','J')}
+  <div class="top" style="margin-top:16px"><h3 class="evh" style="margin:0">Feriados, permisos e inasistencias (${evs.length})</h3><button class="btn" data-n5="hl|ev">Agregar</button></div>
+  <p class="mut" style="font-size:13px;margin:4px 0 6px">Revisa cómo cuenta cada uno. Un día no laborable no suma horas programadas; las demás opciones las descuentan de las efectivas.</p>
+  ${evs.map(e=>{const c=hlCla(e);return `<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#8884)"><span style="flex:1 1 220px"><b>${esc(hlF(fEv(e),{weekday:'short',day:'numeric',month:'short'}))}</b> · ${esc(hlEv(e))}<br><span class="mut" style="font-size:13px">${e.horas?.length?hlU(e.horas.length,'hora','horas'):'Todo el día'}</span></span><select class="f" data-hc="${esc(e.id)}" aria-label="Cómo cuenta" style="flex:0 1 270px${c?'':';border-color:var(--F)'}">${c?'':'<option value="">Elige cómo cuenta…</option>'}${Object.entries(HL_T).filter(([k])=>k!=='N'||!(e.horas?.length||e.aulas?.length)).map(([k,t])=>`<option value="${k}"${k===c?' selected':''}>${t}</option>`).join('')}</select></div>`}).join('')||'<p class="mut" style="margin:0">Ninguno en este periodo. Carga los feriados en «Mi horario», dentro del calendario escolar.</p>'}
+  ${K.B.some(b=>b.v==='act:tut')?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="hlt"${X.tut!==false?' checked':''} style="width:20px;height:20px">Contar la tutoría como hora lectiva</label>`:''}
+  <h3 class="evh">Datos del documento</h3><div class="hlg">${inp('num','N.° de informe',X.num,'005-'+y+'-I.E.ICPA')}${inp('fec','Fecha del informe',X.fec||hoy(),'','date')}${inp('dir','Director o directora',X.dir,'Prof. Nombres y apellidos')}${inp('dcar','Cargo del destinatario',X.dcar||`Director de la ${D.ie}`)}${inp('doc','Docente',D.doc,'Nombres y apellidos')}${inp('dni','DNI del docente',X.dni)}${inp('lug','Lugar',X.lug||'Samanguilla')}${inp('tard','Tardanzas en el periodo',X.tard,'Déjalo vacío para no mencionarlas','number')}</div>
+  ${area('lema','Nombre oficial del año (opcional)',X.lema||'',1)}${area('ref','Referencias, una por línea',X.ref?.[y]??[hlNorma(y),`Calendarización del año escolar ${y} de la I.E. y horario del docente ${y}`].join('\n'))}${area('ant','Antecedentes',X.ant?.[y]??hlAnt(y),4)}${area('sus','Sustento de permisos e inasistencias (opcional)',X.sus?.[y]??'',2)}
+  <p class="mut" style="font-size:13px">Estos datos se guardan solo en tu aplicativo y en tus respaldos. El cálculo usa tu horario actual para todo el periodo: si cambió durante el año, elabora un informe por cada tramo antes de modificarlo.</p>
+  <div class="bar" style="margin:8px 0 0"><button class="btn pri" data-n5="hl|word">Descargar informe en Word</button></div>`;
+  $('#evo').classList.add('on');$('#evx').onclick=()=>{cerrarEvo();render()};
+  const re=x=>{const b=$('#evbox').scrollTop,c=$('#evo').scrollTop;abrirHl(x||r);$('#evbox').scrollTop=b;$('#evo').scrollTop=c};
+  $('#hlp').onchange=e=>{const o=ops.find(z=>z[0]===e.target.value);if(o)re({d:o[2],h:o[3]})};
+  $('#hld').onchange=e=>e.target.value&&re({d:e.target.value,h:r.h});$('#hlh').onchange=e=>e.target.value&&re({d:r.d,h:e.target.value});
+  if($('#hlt'))$('#hlt').onchange=e=>{X.tut=e.target.checked;mark(S.cfg);re()};
+  document.querySelectorAll('#evbox [data-hc]').forEach(s=>s.onchange=()=>{const e=S.cfg.eventos.find(z=>z.id===s.dataset.hc);if(e&&s.value){e.cla=s.value;mark(S.cfg);re()}});
+  document.querySelectorAll('#evbox [data-hl]').forEach(i=>i.oninput=()=>{const k=i.dataset.hl,v=i.value;if(k==='doc')infSet('doc',v);else if(['ref','ant','sus'].includes(k)){(X[k]??={})[y]=v;mark(S.cfg)}else{X[k]=v;mark(S.cfg)}})}
+function hlTextos(K){const y=anioEsc(),X=hlCfg(),T={},dia=i=>DIAS[i-1].toLowerCase(),acts={};K.B.filter(b=>esAct(b.v)&&!(b.v==='act:tut'&&X.tut!==false)).forEach(b=>{const n=actNom(b.v);acts[n]=(acts[n]||0)+1});
+  const ng=K.grs.filter(g=>g.a).length,ar=hlAreas(K).length,dN=[...new Set(K.B.filter(b=>esAct(b.v)&&!(b.v==='act:tut'&&X.tut!==false)).map(b=>b.d))];
+  T.acts=acts;T.intro=`Tengo el agrado de dirigirme a usted para informarle sobre mi asistencia y las horas lectivas que desarrollé en la institución del ${hlF(K.desde)} al ${hlF(K.hasta)} de ${y}. El cálculo cruza dos documentos: la calendarización del año escolar ${y}, con el tipo de cada día (lectivo, de gestión o no laborable), y mi horario semanal.`;
+  T.carga=`Según el horario ${y}, tengo a mi cargo ${hlU(K.lecSem,'hora pedagógica lectiva semanal','horas pedagógicas lectivas semanales')} de ${S.cfg.dur||45} minutos, en ${hlU(ar,'área','áreas')} y ${hlU(ng,'grupo de estudiantes','grupos de estudiantes')}${K.nolSem?`, y ${hlU(K.nolSem,'hora no lectiva','horas no lectivas')} (${hlLista(Object.entries(acts).map(([n,c])=>`${c} de ${n.toLowerCase()}`))}) ${dN.length===1?'el':'los días'} ${hlLista(dN.map(dia))}`:''}. La jornada semanal suma ${hlU(K.lecSem+K.nolSem,'hora pedagógica','horas pedagógicas')}.`;
+  const pd=[1,2,3,4,5].filter(i=>K.porDia[i]);T.diaria=`Por día, las horas lectivas son: ${hlLista(pd.map(i=>`${K.porDia[i]} el ${dia(i)}`))}. Por eso cada feriado resta un número de horas que depende del día de la semana en que cae.`;
+  const gV=K.nolab.filter(x=>!x.gest);
+  T.dias=`Entre el ${hlF(K.desde)} y el ${hlF(K.hasta)}, la calendarización registra ${hlU(K.dias,'día lectivo','días lectivos')} en ${hlU(K.sem,'semana','semanas')}.${K.gest?` A ellos se suman ${hlU(K.gest,'día de gestión','días de gestión')}, con lo que la jornada laboral comprendió ${hlU(K.hab,'día hábil','días hábiles')}.`:''}`;
+  T.nolab=gV.length?`Dentro de los periodos hubo ${hlU(gV.length,'día hábil sin clases por feriado o día no laborable','días hábiles sin clases por feriados y días no laborables')}.`:'En el periodo no hubo feriados ni días no laborables que cayeran en día de clase.';
+  T.ef=`Al aplicar el horario a cada día lectivo, las horas lectivas programadas suman ${hlU(K.prog,'hora pedagógica','horas pedagógicas')}, equivalentes a ${hlCron(K.prog)} horas cronológicas.${K.hNolab?` Sin feriados, la carga habría sido de ${K.teo} horas; las ${K.hNolab} de diferencia corresponden a los días de la Tabla 3, de modo que se programó el ${hlP(K.prog,K.teo)} de esa carga.`:''}`;
+  T.ef2=K.perd?`De las horas programadas se descuentan ${K.perd} que no dicté${K.descs.length>1?':':''} ${hlLista(K.descs.map(x=>`${K.descs.length>1?x.n+' ':''}por ${x.t.replace(/^./,c=>c.toLowerCase())}`))}. Las horas lectivas efectivas son ${hlU(K.ef,'hora pedagógica','horas pedagógicas')}, equivalentes a ${hlCron(K.ef)} horas cronológicas, y representan el ${hlP(K.ef,K.prog)} de las programadas.`:`No hay horas por descontar: las horas lectivas efectivas son ${K.ef}, el 100 % de las programadas.`;
+  const uno=x=>`${hlF(fEv(x.e),{weekday:'long',day:'numeric',month:'long'})}, ${hlEv(x.e).replace(/^./,c=>c.toLowerCase())}, ${x.gest?'en semana de gestión, sin efecto en las horas de clase':x.h?`con ${hlU(x.h,'hora lectiva no dictada','horas lectivas no dictadas')}`:'sin efecto en las horas de clase'}`;
+  const J=K.aus.filter(x=>x.c==='J'),I=K.aus.filter(x=>x.c==='I');
+  T.aus=[J.length?`Durante el periodo tuve ${hlU(J.length,'permiso o inasistencia justificada','permisos o inasistencias justificadas')}: ${J.map(uno).join('; ')}.`:'',I.length?`Registré ${hlU(I.length,'inasistencia injustificada','inasistencias injustificadas')}: ${I.map(uno).join('; ')}.`:'',!J.length&&!I.length?'En el periodo no registro permisos ni inasistencias.':''].filter(Boolean).join(' ');
+  const t=X.tard;T.tard=t===undefined||t===''?'':+t===0?'No registré tardanzas.':`Registré ${hlU(+t,'tardanza','tardanzas')}.`;
+  T.nl=K.nolec?`Las horas no lectivas programadas sumaron ${hlU(K.nolec,'hora pedagógica','horas pedagógicas')} (${hlCron(K.nolec)} horas cronológicas)${K.col?`, de las cuales ${K.col} ${K.col===1?'correspondió':'correspondieron'} al trabajo colegiado`:''}.${K.nolecP?` De ellas no cumplí ${K.nolecP} por los permisos o inasistencias del apartado V.`:''}`:'';
+  const por={};K.grs.forEach(g=>{(por[g.area]??=[]).push(g.a?`${g.t} en ${g.nom}`:String(g.t))});
+  T.con=[`Entre el ${hlF(K.desde)} y el ${hlF(K.hasta)} de ${y} la calendarización registró ${hlU(K.dias,'día lectivo','días lectivos')} en ${hlU(K.sem,'semana','semanas')}${K.gest?`, además de ${hlU(K.gest,'día de gestión','días de gestión')}`:''}.`,
+    `Las horas lectivas programadas suman ${K.prog}: ${Object.entries(por).map(([a,l])=>`${a}, ${hlLista(l)}`).join('; ')}. Las horas lectivas efectivas son ${K.ef} (${hlCron(K.ef)} horas cronológicas), el ${hlP(K.ef,K.prog)} de lo programado.`,
+    `Laboré ${K.lab} de los ${hlU(K.hab,'día hábil','días hábiles')} del periodo.${J.length||I.length?` Registré ${[J.length&&hlU(J.length,'permiso o inasistencia justificada','permisos o inasistencias justificadas'),I.length&&hlU(I.length,'inasistencia injustificada','inasistencias injustificadas')].filter(Boolean).join(' y ')}.`:''}`,
+    K.hNolab&&`Los feriados y días no laborables que cayeron en días de clase restaron ${hlU(K.hNolab,'hora pedagógica','horas pedagógicas')}.`,K.nolec&&`A las horas lectivas se suman ${hlU(K.nolec-K.nolecP,'hora no lectiva','horas no lectivas')}${K.nolecP?' cumplidas':''}.`].filter(Boolean);return T}
+async function hlWord(){const r=S.hlR,K=hlCalc(r.d,r.h),X=hlCfg(),D=infD(),y=anioEsc();
+  if(K.porDef.length){toast(`Falta indicar cómo ${K.porDef.length===1?'cuenta 1 día':`cuentan ${K.porDef.length} días`} de la lista`);$('#evbox [data-hc] option[value=""]')?.parentElement.focus();return}
+  if(!K.hab){toast('No hay días de trabajo en esas fechas');return}
+  toast('Preparando el informe…');try{await lib('lib/docx.umd.js','docx')}catch(e){toast('No se pudo cargar el generador de Word. Revisa tu conexión.');return}
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType,VerticalAlign,BorderStyle,Footer,PageNumber}=docx,F='Times New Roman',TW=9070,T=hlTextos(K),A=AlignmentType;
+  const run=(t,o={})=>new TextRun({text:String(t??''),font:F,size:o.sz||22,bold:o.b,italics:o.i,underline:o.u?{}:undefined,highlight:/\[(COMPLETAR|VERIFICAR)/.test(t)?'yellow':undefined});
+  const par=(t,o={})=>new Paragraph({alignment:o.al||A.JUSTIFIED,spacing:{before:o.bf??0,after:o.af??120,line:o.ln||264},indent:o.ind,keepNext:o.kn,keepLines:o.kl,children:(Array.isArray(t)?t:[run(t,o)])});
+  const nb={style:BorderStyle.NONE,size:0,color:'auto'},ln={style:BorderStyle.SINGLE,size:8,color:'000000'},sin={top:nb,bottom:nb,left:nb,right:nb};
+  const cel=(t,w,o={})=>new TableCell({width:{size:w,type:WidthType.DXA},verticalAlign:o.va||VerticalAlign.CENTER,borders:{...sin,...o.bd},shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,margins:{top:30,bottom:30,left:70,right:70},children:(Array.isArray(t)?t:[t]).map(z=>par(z,{sz:o.sz||20,b:o.b,al:o.al||A.LEFT,af:0,ln:240,kn:o.kn}))});
+  const grid=(W,rows)=>{const s=W.reduce((a,b)=>a+b,0),w=W.map(x=>Math.round(TW*x/s));return new Table({width:{size:TW,type:WidthType.DXA},columnWidths:w,layout:docx.TableLayoutType.FIXED,borders:{...sin,insideHorizontal:nb,insideVertical:nb},rows:rows(w)})};
+  let nt=0;const ch=[],tabla=(tit,W,cab,filas,tot,nota,izq=1)=>{nt++;const al=i=>i<izq?A.LEFT:A.CENTER;
+    ch.push(par('Tabla '+nt,{b:1,bf:120,af:0,kn:1,al:A.LEFT}),par(tit,{i:1,af:60,kn:1,al:A.LEFT}),grid(W,w=>[new TableRow({tableHeader:true,cantSplit:true,children:cab.map((c,i)=>cel(c,w[i],{b:1,fill:'D9D9D9',al:al(i),bd:{top:ln,bottom:ln},kn:1}))}),
+      ...filas.map((f,j)=>new TableRow({cantSplit:true,children:f.map((c,i)=>cel(c,w[i],{al:al(i),kn:filas.length<14||j>filas.length-3}))})),...(tot?[new TableRow({cantSplit:true,children:tot.map((c,i)=>cel(c,w[i],{b:1,al:al(i),bd:{top:ln,bottom:ln}}))})]:[])]),
+      par(nota?[run('Nota. ',{i:1,sz:18}),run(nota,{sz:18})]:'',{bf:40,af:160,ln:240}))},h1=t=>ch.push(par(t,{b:1,bf:160,af:100,kn:1,al:A.LEFT}));
+  const ctr=(t,o)=>ch.push(par(t,{al:A.CENTER,af:60,...o})),areas=hlLista(hlAreas(K)),comp=(v,t)=>String(v||'').trim()||`[COMPLETAR: ${t}]`;
+  if(String(X.lema||'').trim())ctr(`“${X.lema.trim().replace(/^["“”]+|["“”]+$/g,'')}”`,{b:1,sz:24});ctr(String(D.ie||'Institución Educativa').toUpperCase(),{b:1});ctr(X.lug||'Samanguilla',{af:160});ctr('INFORME N.° '+comp(X.num,'número'),{b:1,u:1,af:160});
+  const refs=String(X.ref?.[y]??[hlNorma(y),`Calendarización del año escolar ${y} de la I.E. y horario del docente ${y}`].join('\n')).split('\n').filter(l=>l.trim());
+  ch.push(grid([21,79],w=>[['A',[comp(X.dir,'nombre del director'),X.dcar||`Director de la ${D.ie}`]],['DE',[comp(D.doc,'nombre del docente'),`Docente de ${areas}`]],['ASUNTO',[`Informe de asistencia y horas lectivas laboradas del ${hlF(K.desde)} al ${hlF(K.hasta)} de ${y}`]],['REFERENCIA',refs.map((t,i)=>`${'abcdefgh'[i]||'-'}) ${t}`)],['FECHA',[`${X.lug||'Samanguilla'}, ${hlF(X.fec||hoy(),{day:'numeric',month:'long',year:'numeric'})}`]]].map(([k,v],i)=>new TableRow({cantSplit:true,children:[cel(k,w[0],{b:1,sz:22,va:VerticalAlign.TOP,bd:i===4?{bottom:ln}:{}}),cel(v.map((t,j)=>j?t:': '+t),w[1],{sz:22,bd:i===4?{bottom:ln}:{}})]}))),par('',{af:60}),par(T.intro));
+  h1('I. Antecedentes');String(X.ant?.[y]??hlAnt(y)).split('\n').filter(l=>l.trim()).forEach(l=>ch.push(par(l)));
+  h1('II. Carga horaria semanal');ch.push(par(T.carga));
+  tabla(`Carga horaria lectiva semanal del docente según el horario ${y}`,[34,18,32,16],['Área','Grado y sección','Días de clase','Horas semanales'],K.grs.map(g=>[g.area,g.nom,hlLista([...g.dias].sort().map(i=>DIAS[i-1].toLowerCase())).replace(/^./,c=>c.toUpperCase()),String(g.sem)]),['Total','','',String(K.lecSem)],`Horas pedagógicas de ${S.cfg.dur||45} minutos.${K.nolSem?' Las horas no lectivas no se incluyen en esta tabla.':''}`);ch.push(par(T.diaria));
+  h1('III. Días lectivos y de gestión según la calendarización');ch.push(par(T.dias));
+  const fc=f=>f.slice(8)+'/'+f.slice(5,7),pn=/trim/i.test(K.per[0]?.n||'')?'Trimestre':'Bimestre';
+  tabla(`Días y semanas lectivas por ${pn.toLowerCase()}, año escolar ${y}`,[20,36,20,24],[pn,'Periodo','Semanas','Días lectivos'],K.per.map(x=>[ordP(x.n),`${fc(x.ini)} al ${fc(x.fin)}`,String(x.s),String(x.dias)]),['Total','',String(K.sem),String(K.dias)],'Elaborado a partir de la calendarización del año escolar. Los días de gestión no se incluyen.');
+  ch.push(par(T.nolab));const NL=K.nolab.filter(x=>!x.gest);
+  if(NL.length)tabla('Días hábiles no laborables y horas de clase que no correspondió dictar',[22,16,44,18],['Fecha','Día','Motivo','Horas lectivas'],NL.map(x=>[hlF(x.f),DIAS[x.w-1],(x.e.motivo==='Feriado'&&x.e.detalle)||hlEv(x.e),String(x.h)]),['Total','','',String(K.hNolab)],'');else nt++;
+  h1('IV. Horas lectivas efectivas');ch.push(par(T.ef),par(T.ef2));const np=K.per.length,wP=Array(np).fill(44/np);
+  tabla(`Horas lectivas programadas y efectivas por área, grado y ${pn.toLowerCase()}`,[42,...wP,14],['Área, grado y sección',...K.per.map(x=>ordP(x.n)),'Total'],[...K.grs.map(g=>[g.a?`${g.area}, ${g.nom}`:g.area,...K.per.map(x=>String(g.per[x.i])),String(g.t)]),['Horas programadas',...K.per.map(x=>String(x.h)),String(K.prog)],...K.descs.map(x=>['Menos: '+x.t.replace(/^./,c=>c.toLowerCase()),...K.per.map(q=>x.per[q.i]?'−'+x.per[q.i]:'0'),'−'+x.n])],['Horas lectivas efectivas',...K.per.map(x=>String(x.h-K.descs.reduce((t,z)=>t+z.per[x.i],0))),String(K.ef)],`Horas pedagógicas de ${S.cfg.dur||45} minutos, calculadas con los días lectivos de la calendarización y el horario del docente.`);
+  tabla('Días lectivos, horas lectivas y horas no lectivas por mes',[28,22,28,22],['Mes','Días lectivos','Horas lectivas programadas','Horas no lectivas'],K.meses.map(m=>[hlF(m.m+'-01',{month:'long'}).replace(/^./,c=>c.toUpperCase()),String(m.d),String(m.h),String(m.n)]),['Total',String(K.dias),String(K.prog),String(K.nolec)],'Horas programadas, antes de descontar permisos, inasistencias y actividades.');if(T.nl)ch.push(par(T.nl));
+  h1('V. Asistencia del docente');ch.push(par([T.aus,T.tard].filter(Boolean).join(' ')));
+  const sus=String(X.sus?.[y]||'').trim();
+  tabla(`Resumen de asistencia del docente, del ${hlF(K.desde)} al ${hlF(K.hasta)} de ${y}`,[62,16,22],['Concepto','Días','Horas lectivas'],[['Días hábiles del periodo (lectivos y de gestión)',String(K.hab),'—'],['Días lectivos y horas programadas',String(K.dias),String(K.prog)],...K.aus.map(x=>[`${hlEv(x.e)}, ${hlF(x.f,{weekday:'long',day:'numeric',month:'long'})}${x.gest?' (semana de gestión)':''}${x.c==='I'?' (injustificada)':''}`,x.todo?'1':'—',String(x.h)]),...(K.aus.some(x=>x.c==='I')?[]:[['Inasistencias injustificadas','0','0']]),...K.descs.filter(x=>x.c==='A').map(x=>[`${x.t} (laborado, sin dictado de clases)`,'—',String(x.n)])],['Días laborados y horas lectivas efectivas',String(K.lab),String(K.ef)],[K.aus.some(x=>!x.todo)?'Un permiso por horas no descuenta un día laborado.':'',sus?'Sustento: '+sus.replace(/\.?$/,'.'):''].filter(Boolean).join(' '));
+  h1('VI. Conclusiones');T.con.forEach((t,i)=>ch.push(par(`${i+1}. ${t}`,{ind:{left:300,hanging:300},kn:i>=T.con.length-2,kl:1})));
+  ch.push(par('Es todo cuanto informo a usted para los fines que estime convenientes.',{bf:80,kn:1}),par('Atentamente,',{kn:1}),par('_________________________________',{al:A.CENTER,bf:800,af:0,kn:1}),par(comp(D.doc,'nombre del docente'),{b:1,al:A.CENTER,af:0,kn:1}),par(`Docente de ${areas}`,{al:A.CENTER,af:0,kn:1}),par('DNI N.° '+comp(X.dni,'DNI'),{al:A.CENTER}));
+  try{const b=await Packer.toBlob(new Document({creator:D.doc||'Docente',title:'Informe de asistencia y horas lectivas',styles:{default:{document:{run:{font:F,size:22,language:{value:'es-PE'}}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1300,bottom:1200,left:1418,right:1418}}},footers:{default:new Footer({children:[new Paragraph({alignment:A.CENTER,children:[new TextRun({children:[PageNumber.CURRENT],font:F,size:18})]})]})},children:ch}]}));
+    await guardar(limpiaArch(`Informe de horas laboradas ${K.desde} al ${K.hasta}.docx`),b)}catch(e){console.error(e);toast('No se pudo generar el Word.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n5^="hl|"]');if(!b)return;const k=b.dataset.n5.slice(3);if(k==='abrir')abrirHl();else if(k==='hor'){cerrarEvo();S.tab='hor';S.nueva=false;render()}else if(k==='word')hlWord();else if(k==='ev'){const r=S.hlR;abrirSinClase(r.h<hoy()?r.h:hoy()>=r.d?hoy():r.d);evoFin=()=>setTimeout(()=>abrirHl(r),0)}});
 /* ---------- horario del docente ---------- */
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const cfgDef=()=>({id:'cfg',tipo:'cfg',ingreso:'08:00',horas:7,dur:45,rec:[{tras:3,min:15},{tras:0,min:10}],bloques:{}});
@@ -1215,7 +1365,7 @@ function colorAula(id){return areaColor(S.aulas[id]?.area)}
 const mixG=g=>[16,12,18,24,30,36][g]||16;
 function pendientes(a,per){const n=new Date(),m=n.getHours()*60+n.getMinutes(),t=hoy();
   return diasDeClase(a,per).filter(f=>{if(a.asis[f]||diaSusp(a,f))return false;if(f===t){const hs=horasDia(a,wd(f));if(!hs.length||m<hBloque(hs[0]).ini)return false}return true})}
-const enRango=(a,per,f)=>{const R=rango(a,per);return f>=R.ini&&f<=R.fin};
+const enRango=(a,per,f)=>{if(libre()&&per!=='anual'&&calPer(per))return perLib(f)===per;const R=rango(a,per);return f>=R.ini&&f<=R.fin};
 const horasReg=(a,per)=>Object.keys(a.asis).filter(f=>per==null||per==='anual'||enRango(a,per,f)).reduce((t,f)=>t+Math.max(0,horasDia(a,wd(f)).length-horasSusp(a,f).size),0);
 function totAct(){const t={};Object.values(S.cfg.bloques).forEach(v=>{if(esAct(v)){const n=actNom(v);t[n]=(t[n]||0)+1}});return t}
 function vResumenJornada(){const ta=totAct(),hc=Object.values(S.cfg.bloques).filter(v=>S.aulas[v]).length,hn=Object.values(ta).reduce((x,y)=>x+y,0);if(!hc&&!hn)return'';
@@ -1436,7 +1586,7 @@ function anxTextos(a,K){const lb=p=>String(p).replace(/Bimestre|Trimestre/,m=>m.
   T.concl=C.map((t,i)=>`${i+1}. ${t}`).join('\n');T.prop=R.map((t,i)=>`${i+1}. ${t}`).join('\n');T.ciclo=ciclo;return T}
 const anxRefs=()=>[`Resolución Ministerial N.° 751-2026-MINEDU`,`Resolución Viceministerial N.° 094-2020-MINEDU`,`Resolución Viceministerial N.° 048-2024-MINEDU`].join('\n');
 function vFin(){const ids=Object.keys(S.aulas).sort((x,y)=>S.aulas[x].nombre.localeCompare(S.aulas[y].nombre));S.anxA=S.aulas[S.anxA]?S.anxA:(S.cur||ids[0]);const a=S.aulas[S.anxA];
-  return `<h2>Informes de fin de año</h2><p class="mut" style="margin:-6px 0 14px">Los dos documentos que se entregan al término del año escolar: el informe de la gestión de los aprendizajes (Anexo 01) y la ficha de trayectoria de cada estudiante (Anexo 03).</p>
+  return `<h2>Informes de fin de año</h2><p class="mut" style="margin:-6px 0 14px">Los documentos que se entregan al término del año escolar: tu informe de horas laboradas, el informe de la gestión de los aprendizajes (Anexo 01) y la ficha de trayectoria de cada estudiante (Anexo 03).</p>${vHlBtn()}
   ${a?vAnx1(a,ids):''}${vFileSec()}`}
 function vAnx1(a,ids){const K=anxCalc(a),X=anxDe(a),D=infD(),N=K.N;
   const filas=K.comps.map(x=>`<tr><td style="font-weight:600">${esc(x.c.corto)}</td>${K.pers.map((_,i)=>`<td class="c">${x.tab[i]?pct1(x.aad[i],N)+' %':'—'}</td>`).join('')}<td class="c">${x.tab.length?`${x.fin.C}·${x.fin.B}·${x.fin.A}·${x.fin.AD}`:'—'}</td></tr>`).join('');
@@ -1916,7 +2066,7 @@ function vFileSec(){const ids=Object.keys(S.aulas).sort((x,y)=>S.aulas[x].nombre
     <p class="mut" style="margin:0;font-size:13px">No es parte del Anexo N.° 3. Contiene las notas por competencia y periodo, las evaluaciones, la asistencia por periodo y los hechos de conducta, por si dirección o la familia piden el sustento.</p></details></div>`}
 
 /* ---------- días sin clases (actividades) ---------- */
-const MOTIVOS=['Aniversario de la institución','Fiesta patronal','Feriado','Día del Maestro','Día de la Madre','Día del Padre','Permiso por onomástico','Actividad cívica o deportiva','Reunión o capacitación docente','Paro o huelga','Clima o emergencia','Simulacro','Comisión o licencia del docente','Otro'];
+const MOTIVOS=['Aniversario de la institución','Fiesta patronal','Feriado','Día del Maestro','Día de la Madre','Día del Padre','Permiso por onomástico','Permiso por salud','Permiso personal','Inasistencia injustificada','Actividad cívica o deportiva','Reunión o capacitación docente','Paro o huelga','Clima o emergencia','Simulacro','Comisión o licencia del docente','Otro'];
 const fEv=e=>e.tras?.fecha||e.fecha;
 const evDia=f=>(S.cfg.eventos||[]).filter(e=>!e.trab&&fEv(e)===f);
 function horasSusp(a,f){const hs=horasDia(a,wd(f)),out=new Set();if(a.sinClase?.[f])hs.forEach(h=>out.add(h));
