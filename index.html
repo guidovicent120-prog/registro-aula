@@ -135,6 +135,12 @@ td.cn,th.cn{background:light-dark(#f6f4f1,#1c1916);white-space:nowrap;border-rig
 .seg.tip button[aria-pressed=true]{background:var(--c);color:#fff}
 .cb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cb span{font-size:13px;background:var(--bg);border-radius:8px;padding:3px 8px}
+.psec>summary,details.cmp.card>summary{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;list-style:none;padding-right:30px;position:relative}.psec>summary::-webkit-details-marker,details.cmp.card>summary::-webkit-details-marker{display:none}
+.psec>summary::after,details.cmp.card>summary::after,.plgb::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s;flex:none}
+.psec>summary::after,details.cmp.card>summary::after{position:absolute;right:8px;top:50%;margin-top:-8px}.psec>summary::after{right:18px}
+.psec[open]>summary::after,details.cmp.card[open]>summary::after{transform:rotate(-135deg);margin-top:-3px}
+details.cmp.psec{font-size:inherit;margin:12px 0}.psec>summary{background:var(--pan);border:1px solid var(--ln);border-left:6px solid var(--bd,var(--ln));border-radius:14px;padding:12px 44px 12px 16px;min-height:48px;box-sizing:border-box}.psec[open]>summary{margin-bottom:12px}.psec>summary h2,.psec>summary h3{margin:0;font-size:18px;text-transform:none;letter-spacing:0;color:inherit}.psec>summary:hover{border-color:var(--mut)}
+.plgb{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;border-radius:10px;margin:-4px -8px -4px 0}.plgb::after{margin-top:-5px}.plgb[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:5px}.cerr>*:not(.top){display:none!important}
 details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;font-weight:700;min-height:32px}
 .comps .r{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--ln)}
 @media(max-width:620px){.comps .r{grid-template-columns:minmax(0,1fr) auto}.comps .r input:nth-child(2){grid-column:1/-1;grid-row:2}}
@@ -178,7 +184,7 @@ details.cmp{margin:0 0 12px;font-size:14px}details.cmp summary{cursor:pointer;fo
 <div class="wrap" id="avisos"></div>
 <main class="wrap" id="main"><div class="card empty"><h2>Cargando tus aulas…</h2><p class="mut">Un momento, estoy recuperando lo que guardaste.</p></div></main>
 
-<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2027.01.02</span></footer>
+<footer style="border-top:1px solid var(--ln);padding:18px 16px 28px;text-align:center;color:var(--mut);font-size:14px">Creado por <b style="color:var(--ink)">Lic. en Física y Matemática e Ing. Zootecnista Guido H. Vicente Montes</b> · 2027<br><span style="font-size:12px">Versión instalable 2027.01.03</span></footer>
 <div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlgm" style="margin-top:0"></p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn" id="dlgno">Cancelar</button><button class="btn pri" id="dlgok">Sí, continuar</button></div></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Evolución del estudiante"><div class="card viz" id="evbox"></div></div>
 <div id="toast" role="status"></div>
@@ -443,8 +449,9 @@ function render(){
   sel.style.borderLeft=cur()&&!S.nueva?`6px solid ${colorAula(S.cur)}`:'';
   sel.innerHTML=ids.map(i=>`<option value="${esc(i)}"${i===S.cur&&!S.nueva?' selected':''}>${esc(S.aulas[i].nombre)} · ${esc(S.aulas[i].area)}</option>`).join('')+`<option value="__new"${S.nueva?' selected':''}>+ Nueva aula</option>`;
   document.querySelectorAll('nav.tabs button').forEach(b=>{b.setAttribute('aria-selected',String(!S.nueva&&b.dataset.tab===S.tab));b.disabled=!ids.length&&b.dataset.tab!=='hor'});
-  if(S.tab==='hor'&&!S.nueva){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab==='hor')));$('#main').innerHTML=vHorario();return}
+  if(S.tab==='hor'&&!S.nueva){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab==='hor')));$('#main').innerHTML=vHorario();plegar();return}
   $('#main').innerHTML=S.nueva||!cur()?vNueva():{asis:vAsis,notas:vNotas,cond:vCond,seg:vSeg,cons:vCons,inf:vInf,fin:vFin,sia:vSia,aula:vAula}[S.tab]();
+  plegar();
 }
 function vNueva(){
   const hay=Object.keys(S.aulas).length;
@@ -523,18 +530,18 @@ function vSeg(){
   <p><b>Conducta.</b> Cada ${u.leves} faltas leves equivalen a una falta grave. Ámbar con una falta grave. Rojo (apoyo inmediato) con ${u.graves} faltas graves o más, contando las que vienen de faltas leves, con una falta muy grave o con nota de conducta por debajo de ${u.condMin}.</p>
   <p style="margin-bottom:0"><b>Estado general.</b> “Requiere apoyo” si algún aspecto está en rojo o si dos aspectos están en ámbar. “En seguimiento” si un solo aspecto está en ámbar. “Sin alertas” si los tres están en verde. Por eso un estudiante con 14 puede estar en seguimiento por sus faltas, mientras que uno con 11 aparece en seguimiento por estar en el límite.</p></details>
   <div class="bar" style="margin-top:12px"><span style="flex:1"></span><button class="btn" data-act="copy">Copiar para Excel</button></div>
-  <div class="grid">${L.map(({s,st})=>{const e=EST[st.est],cs=st.comp.filter(x=>x.p!=null);
+  ${[['riesgo','Requieren apoyo'],['obs','En seguimiento'],['ok','Sin alertas']].map(([ke,ti],ig)=>{const G=L.filter(x=>x.st.est===ke);if(!G.length)return'';const df=!L.some(x=>ord[x.st.est]<ig);return`<details class="cmp psec" data-sec="sg-${ke}" data-def="${df?1:0}"${plgOn('sg-'+ke,df)?' open':''} style="--bd:${EST[ke].c}"><summary><h2>${ti} (${G.length})</h2></summary><div class="grid">${G.map(({s,st})=>{const e=EST[st.est],cs=st.comp.filter(x=>x.p!=null);
     const vr=st.vari==null?'':` <span class="mut" style="font-size:13px;font-weight:600">${st.vari>0?'+':''}${st.vari.toFixed(1)}</span>`;
     const kc=[st.k.pos&&st.k.pos+' reconoc.',st.k.leve&&st.k.leve+' leve'+(st.k.leve>1?'s':''),st.k.grave&&st.k.grave+' grave'+(st.k.grave>1?'s':''),st.k.mgrave&&st.k.mgrave+' muy grave'].filter(Boolean).join(', ');
     return `<article class="card sc" style="--c:${e.c};--b:${e.b}">
     <div class="top"><h3>${esc(s.nombre)}</h3><span class="pill">${e.t}</span></div>
     ${st.est!=='ok'?`<p class="why">${esc(motivoCorto(st))}</p>`:''}
-    <div class="dims">${dimBox(st.dR,'Rendimiento',numTxt(st.prom)+(st.niv&&lit()?` <i class="lv sm ${st.niv}">${st.niv}</i>`:'')+vr,st.mr)}${dimBox(st.dA,'Asistencia',pctTxt(st.pct)+` <span class="mut" style="font-size:13px;font-weight:600">${st.c.F} F</span>`,[...(st.ma.length?st.ma:(st.reg&&st.reg<u.minClases?[st.reg+' clases registradas']:[])),...(fueraCal(a,s).n?[fueraCal(a,s).n+' fuera del calendario, no se cuentan']:[])])}${dimBox(st.dC,'Conducta',st.cn==null?'—':fmtN(a,st.cn),st.mc.length?st.mc:(kc?[kc]:[]))}</div>
+    <div class="dims">${dimBox(st.dR,'Rendimiento',numTxt(st.prom)+(st.niv&&lit()?` <i class="lv sm ${st.niv}">${st.niv}</i>`:'')+vr,st.mr)}${dimBox(st.dA,'Asistencia',pctTxt(st.pct)+` <span class="mut" style="font-size:13px;font-weight:600">${!st.reg&&fueraCal(a,s).n?'sin contar':st.c.F+' F'}</span>`,[...(st.ma.length?st.ma:(st.reg&&st.reg<u.minClases?[st.reg+' clases registradas']:[])),...(fueraCal(a,s).n?[fueraCal(a,s).n+(fueraCal(a,s).n===1?' día':' días')+' fuera del calendario']:[])])}${dimBox(st.dC,'Conducta',st.cn==null?'—':fmtN(a,st.cn),st.mc.length?st.mc:(kc?[kc]:[]))}</div>
     ${cs.length?`<div class="cb">${cs.map(x=>`<span title="${esc(x.c.nombre)}">${esc(x.c.corto)} ${numTxt(x.p)} ${lit()?`<i class="lv sm ${x.niv}">${x.niv}</i>`:''}</span>`).join('')}</div>`:''}
     ${st.hist.length?`<div class="dots" aria-label="Últimas clases">${st.hist.map(v=>`<i style="--c:var(--${v})" title="${LBL[v]}"></i>`).join('')}</div>`:''}
     ${st.est!=='ok'?`<div style="margin-top:10px;font-size:14px">${contactoHTML(a,s,true)||`<span class="mut">Sin datos del apoderado · <button class="evb" data-apo="${s.id}" data-au="${a.id}">Agregar</button></span>`}</div>`:''}
     <div class="two" style="gap:8px;margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" data-act="evo" data-s="${s.id}">Ver evolución</button><button class="btn" data-act="exp" data-s="${s.id}">Explicar a la familia</button><button class="btn" style="grid-column:1/-1" data-n4="rep|${a.id}|${s.id}|${a.perAct}">Reporte para imprimir</button></div>
-  </article>`}).join('')}</div>`;
+  </article>`}).join('')}</div></details>`}).join('')}`;
 }
 function vCond(){
   const a=cur(),u=a.umbral,per=a.perAct;if(!a.estudiantes.length)return sinEst();
@@ -931,7 +938,7 @@ function abrirAg(id,aid){const x=id?ag().find(y=>y.id===id):null;if(id&&!x)retur
   if(x){$('#agd').onclick=()=>ask(`Se eliminará «${x.txt}» de la agenda. ¿Continuar?`,()=>{S.cfg.agenda=ag().filter(y=>y.id!==x.id);mark(S.cfg);cerrarEvo();render()});$('#agi').onclick=()=>guardar(limpiaArch(`Agenda ${x.fecha} ${x.txt}.ics`),new Blob([agIcs(x)],{type:'text/calendar;charset=utf-8'}))}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b)return;const k=b.dataset.ag,x=ag().find(y=>y.id===b.dataset.i);
   if(k==='nuevo')abrirAg(null,b.dataset.a);
-  if(k==='ver'){S.tab='hor';S.nueva=false;S.agVisto=true;render();$('#agenda').scrollIntoView({block:'start'})}
+  if(k==='ver'){S.tab='hor';S.nueva=false;S.agVisto=true;(S.plg??={}).agenda=true;render();$('#agenda').scrollIntoView({block:'start'})}
   if(k==='visto'){S.agVisto=true;avisos()}
   if(!x)return;
   if(k==='editar')abrirAg(x.id);if(k==='notas')agNotas(x);
@@ -1102,7 +1109,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-n4]');if(!
   if(k==='ins')abrirIns(x);if(k==='cal')abrirCal(x);
   if(k==='recg')abrirRec(x,null,a.perAct);if(k==='rece')abrirRec(y,x,+z);
   if(k==='asis'){S.fecha=hoy();ir('asis')}if(k==='pend'){S.fecha=y;ir('asis')}if(k==='notas')ir('notas');if(k==='aula')ir('aula');if(k==='seg')ir('seg',y);
-  if(k==='recu'&&S.aulas[x]){ir('seg',y);$('#recu')?.scrollIntoView({block:'start'})}
+  if(k==='recu'&&S.aulas[x]){(S.plg??={}).recu=true;ir('seg',y);$('#recu')?.scrollIntoView({block:'start'})}
   if(k==='rep')abrirRep(x,y,+z);if(k==='repall'){const r=S.aulas[S.repA];repPDF(r,r.estudiantes,S.repP)}
   if(k==='arr'){if(x==='doc'){S.tab='inf';if(!cur())S.cur=Object.keys(S.aulas)[0];render();$('#idoc')?.focus()}
     if(x==='est'){const q=Object.values(S.aulas).find(r=>!r.estudiantes.length);if(q){S.cur=q.id;S.tab='aula'}else S.nueva=true;render()}
@@ -1256,7 +1263,7 @@ function hlCalc(desde,hasta){const B=Object.entries(S.cfg.bloques).map(([k,v])=>
 const hlNorma=y=>y==='2027'?'Resolución Ministerial N.° 751-2026-MINEDU [VERIFICAR número y título de la norma técnica del año escolar 2027]':`[COMPLETAR: número y título de la norma técnica del año escolar ${y}]`;
 const hlAnt=y=>`La calendarización del año escolar ${y} de la institución distribuye los días lectivos, las semanas de gestión y los días no laborables. Este informe toma esas fechas y las cruza con mi horario de clases.`;
 function hlAreas(K){return[...new Set(K.grs.filter(g=>g.a).map(g=>g.area))]}
-function vHlBtn(){return `<div class="card" style="padding:14px 16px;margin-bottom:16px"><div class="top"><div><b style="font-size:17px">Informe de horas laboradas</b><br><span class="mut" style="font-size:14px">Tu asistencia y tus horas lectivas del periodo que te pidan, para la dirección o la UGEL. Sale de tu horario, tu calendario y los días sin clases.</span></div><button class="btn pri" data-n5="hl|abrir">Elaborar informe</button></div></div>`}
+function vHlBtn(){return `<details class="cmp psec" data-sec="hlab" data-def="0"${plgOn('hlab',false)?' open':''}><summary><h2>Informe de horas laboradas</h2></summary><div class="card form" style="max-width:none;margin-bottom:16px"><p class="mut" style="margin:0;font-size:14px">Tu asistencia y tus horas lectivas del periodo que te pidan, para la dirección o la UGEL. Sale de tu horario, tu calendario y los días sin clases.</p><div class="bar" style="margin:0"><button class="btn pri" data-n5="hl|abrir">Elaborar informe</button></div></div></details>`}
 function abrirHl(r){const X=hlCfg(),ok=calOK()&&hlRango(),hay=Object.values(S.cfg.bloques).some(v=>S.aulas[v]);evoSid='w';evoFin=null;const cab=`<div class="top"><div><h2 style="margin:0">Informe de horas laboradas</h2><span class="mut">Del docente, para la dirección o la UGEL</span></div><button class="btn" id="evx">Cerrar</button></div>`;
   if(!ok||!hay){$('#evbox').innerHTML=cab+`<p>Para calcular tus horas falta ${[!hay&&'ubicar tus aulas en el horario',!ok&&'registrar las fechas de los bimestres en el calendario escolar'].filter(Boolean).join(' y ')}.</p><div class="bar"><button class="btn pri" data-n5="hl|hor">Ir a Mi horario</button></div>`;$('#evo').classList.add('on');$('#evx').onclick=cerrarEvo;return}
   const R=ok,D=infD(),y=anioEsc();r??={d:R.ini,h:R.hasta};if(r.d>r.h)r={d:r.h,h:r.d};const K=hlCalc(r.d,r.h);S.hlR=r;
@@ -1343,6 +1350,23 @@ async function hlWord(){const r=S.hlR,K=hlCalc(r.d,r.h),X=hlCfg(),D=infD(),y=ani
   try{const b=await Packer.toBlob(new Document({creator:D.doc||'Docente',title:'Informe de asistencia y horas lectivas',styles:{default:{document:{run:{font:F,size:22,language:{value:'es-PE'}}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1300,bottom:1200,left:1418,right:1418}}},footers:{default:new Footer({children:[new Paragraph({alignment:A.CENTER,children:[new TextRun({children:[PageNumber.CURRENT],font:F,size:18})]})]})},children:ch}]}));
     await guardar(limpiaArch(`Informe de horas laboradas ${K.desde} al ${K.hasta}.docx`),b)}catch(e){console.error(e);toast('No se pudo generar el Word.')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-n5^="hl|"]');if(!b)return;const k=b.dataset.n5.slice(3);if(k==='abrir')abrirHl();else if(k==='hor'){cerrarEvo();S.tab='hor';S.nueva=false;render()}else if(k==='word')hlWord();else if(k==='ev'){const r=S.hlR;abrirSinClase(r.h<hoy()?r.h:hoy()>=r.d?hoy():r.d);evoFin=()=>setTimeout(()=>abrirHl(r),0)}});
+/* ---------- secciones que se pliegan con una flecha ---------- */
+const PLGK='registro-aula-plegado';
+try{S.plg=JSON.parse(localStorage.getItem(PLGK)||'{}')||{}}catch(e){S.plg={}}
+const plgSave=()=>{try{localStorage.setItem(PLGK,JSON.stringify(S.plg||{}))}catch(e){}};
+const plgOn=(k,d)=>(S.plg??={})[k]??d;
+/* por pestaña: título, clave, abierta al inicio y cuántos bloques abarca */
+const PLG_T={aula:[[/^Estudiantes \(/,'est',true],[/^Competencias \(/,'comp',false],[/^Criterios de alerta/,'crit',false,1]],cond:[[/^Historial de/,'hist',false]],
+  inf:[[/^Estudiantes que requieren/,'iap',false,1],[/^Estudiantes en seguimiento/,'isg',false,1],[/^Reporte para la familia/,'ifam',false]],
+  fin:[[/^Anexo 01/,'an1',false],[/^Anexo 03/,'an3',false]],hor:[[/^Respaldo de/,'resp',false],[/^Protección con/,'pin',false]]};
+function plegar(){const T=S.nueva?[]:PLG_T[S.tab]||[];
+  document.querySelectorAll('#main h2,#main h3.evh').forEach(h=>{const t=h.textContent.trim(),z=T.find(([re])=>re.test(t));if(!z||h.closest('details'))return;const[,k,def,max]=z,d=document.createElement('details'),s=document.createElement('summary');
+    d.className='cmp psec';d.dataset.sec=k;d.dataset.def=def?1:0;d.open=plgOn(k,def);const L=[];for(let e=h.nextElementSibling;e&&!/^H[23]$/.test(e.tagName)&&(!max||L.length<max);e=e.nextElementSibling)L.push(e);
+    h.before(d);h.removeAttribute('style');const n=S.tab==='inf'&&k!=='ifam'?L[0]?.querySelectorAll('tbody tr').length||0:null;if(n!=null)h.append(` (${n})`);s.append(h);d.append(s,...L)});
+  /* tarjetas que tienen botones en su título: la flecha va al lado */
+  [['#agenda','agenda',true],['#recu','recu',false]].forEach(([q,k,def])=>{const c=$('#main')?.querySelector(q),top=c?.querySelector(':scope>.top');if(!top)return;const on=plgOn(k,def),b=document.createElement('button');
+    b.type='button';b.className='plgb';b.dataset.plg=k;const pon=v=>{c.classList.toggle('cerr',!v);b.setAttribute('aria-expanded',String(v));b.setAttribute('aria-label',(v?'Ocultar ':'Mostrar ')+top.querySelector('h3').textContent.trim())};pon(on);
+    const ir=()=>{const v=c.classList.contains('cerr');pon(v);S.plg[k]=v;plgSave()};b.onclick=ir;const h=top.querySelector('h3');h.style.cursor='pointer';h.onclick=ir;top.append(b)})}
 /* ---------- horario del docente ---------- */
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const cfgDef=()=>({id:'cfg',tipo:'cfg',ingreso:'08:00',horas:7,dur:45,rec:[{tras:3,min:15},{tras:0,min:10}],bloques:{}});
@@ -2367,7 +2391,7 @@ function abrirPersona(k){const P=personas().get(k);if(!P)return;evoSid='p';evoRO
     return `<section class="card sc" style="--c:${e.c};--b:${e.b};margin-top:14px">
     <div class="top"><h3>${esc(a.nombre)} · ${esc(a.area)} <span class="mut" style="font-weight:600;font-size:14px">${esc(a.periodos[a.perAct])}</span></h3><span class="pill">${e.t}</span></div>
     ${st.est!=='ok'?`<p class="why">${esc(motivoCorto(st))}</p>`:''}
-    <div class="dims">${dimBox(st.dR,'Rendimiento',numTxt(st.prom),st.mr)}${dimBox(st.dA,'Asistencia',pctTxt(st.pct)+` <span class="mut" style="font-size:13px;font-weight:600">${st.c.F} F</span>`,[...(st.ma.length?st.ma:(st.reg&&st.reg<a.umbral.minClases?[st.reg+' clases registradas']:[])),...(fueraCal(a,s).n?[fueraCal(a,s).n+' fuera del calendario, no se cuentan']:[])])}${dimBox(st.dC,'Conducta',st.cn==null?'—':String(st.cn),st.mc.length?st.mc:(kc?[kc]:[]))}</div>
+    <div class="dims">${dimBox(st.dR,'Rendimiento',numTxt(st.prom),st.mr)}${dimBox(st.dA,'Asistencia',pctTxt(st.pct)+` <span class="mut" style="font-size:13px;font-weight:600">${!st.reg&&fueraCal(a,s).n?'sin contar':st.c.F+' F'}</span>`,[...(st.ma.length?st.ma:(st.reg&&st.reg<a.umbral.minClases?[st.reg+' clases registradas']:[])),...(fueraCal(a,s).n?[fueraCal(a,s).n+(fueraCal(a,s).n===1?' día':' días')+' fuera del calendario']:[])])}${dimBox(st.dC,'Conducta',st.cn==null?'—':String(st.cn),st.mc.length?st.mc:(kc?[kc]:[]))}</div>
     ${st.comp.some(x=>x.p!=null)?`<div class="cb">${st.comp.filter(x=>x.p!=null).map(x=>`<span>${esc(x.c.corto)} ${numTxt(x.p)}</span>`).join('')}</div>`:''}
     <div class="bar" style="margin:12px 0 0"><button class="btn" data-pa="evo" data-j="${j}">Ver evolución</button><button class="btn" data-pa="exp" data-j="${j}">Explicar a la familia</button><button class="btn" data-pa="file" data-j="${j}">Ficha de trayectoria</button><button class="btn" data-pa="ir" data-j="${j}">Ir al aula</button></div></section>`}).join('')}`;
   $('#evo').classList.add('on');$('#evx').onclick=cerrarEvo;$('#evx').focus();
@@ -2425,7 +2449,7 @@ function abrirEvo(sid){const a=cur(),s=a.estudiantes.find(x=>x.id===sid);if(!s)r
   const draw=()=>{drawLine(a,s);drawBars(a,s)};draw();evoRO?.disconnect();if(window.ResizeObserver){evoRO=new ResizeObserver(draw);evoRO.observe($("#evbox"))}}
 function cerrarEvo(){$('#evo').classList.remove('on');evoRO?.disconnect();evoRO=null;evoSid=null;const f=evoFin;evoFin=null;f&&f()}
 $('#evo').addEventListener('click',e=>{if(e.target.id==='evo')cerrarEvo()});
-document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sec)(S.plg??={})[d.dataset.sec]=d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sec&&d.isConnected){const k=d.dataset.sec,g=(S.plg??={});if(d.dataset.def!=null&&g[k]==null&&d.open===(d.dataset.def==='1'))return;g[k]=d.open;plgSave()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-obs]');if(!b)return;e.preventDefault();e.stopPropagation();abrirObs(b.dataset.au,b.dataset.obs)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b)return;e.preventDefault();e.stopPropagation();abrirFam(b.dataset.au,b.dataset.fam)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tray]');if(!b)return;e.preventDefault();e.stopPropagation();abrirTray(S.fileA,b.dataset.tray)},true);
